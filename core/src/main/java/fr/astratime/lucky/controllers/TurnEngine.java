@@ -885,7 +885,7 @@ public class TurnEngine {
     static List<Event> storeLeftoverShield(Player player, float multiplier) {
         List<Event> events = new ArrayList<>();
         int kept = player.getLastingEffects().getReelGauges().keepAnchored(player.getShield()); // Ancre : gardé un tour
-        int leftoverShield = (int) Math.min(LastingEffects.MAX_VAULT, (long) Math.floor((player.getShield() - kept) * (double) multiplier));
+        int leftoverShield = (int) Math.min(player.getLastingEffects().getMaxVault(), (long) Math.floor((player.getShield() - kept) * (double) multiplier));
         if (leftoverShield > 0) {
             player.getLastingEffects().addVault(leftoverShield);
             events.add(new GaugeFilledEvent(GaugeFilledEvent.Gauge.COFFRE, leftoverShield));

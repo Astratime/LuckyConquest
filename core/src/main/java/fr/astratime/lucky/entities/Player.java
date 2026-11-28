@@ -94,6 +94,15 @@ public class Player {
      * @param rankBonus bonus du rang du joueur (PV max, valeur de base des rouleaux)
      * @param reels     symboles de sa machine à sous (le Joker s'y ajoute toujours)
      */
+    /**
+     * @return le coup de référence d'un joueur de bonus {@code rankBonus}, sans Jeton de rang : un symbole d'attaque
+     *         moyen plus l'attaque du rang et du Prestige (voir {@code CombatContext.referenceHit()})
+     */
+    public static long referenceHit(RankBonus rankBonus) {
+        int base = fr.astratime.lucky.entities.context.CombatContext.REFERENCE_SYMBOL + rankBonus.attack();
+        return base + rankBonus.guardBonus(base);
+    }
+
     public Player(String name, int maxHp, List<Card> cards, RankBonus rankBonus, List<Symbol> reels) {
         this.name        = name;
         this.rankBonus   = rankBonus;
@@ -101,6 +110,7 @@ public class Player {
         this.maxHp       = maxHp + rankBonus.hp() + rankBonus.guardBonus(maxHp + rankBonus.hp()); // le Prestige compte le rang
         this.hp          = this.maxHp;
         this.lastingEffects.setMaxBloodFromHp(this.maxHp);
+        this.lastingEffects.setMaxVaultFromReferenceHit(referenceHit(rankBonus));
         this.deck        = new Deck(cards, discardPile);
         this.slotMachine = new SlotMachine(reels);
         this.tableReels  = List.copyOf(reels);

@@ -165,8 +165,9 @@ public final class Lexicon {
                 + "Au plus {1} % de tes PV max par tour. Le surplus remplit le Sang.",
                 LifeDrain.per10(10), LifeDrain.TURN_CAP_PERCENT)),
             term(Lang.t("Berserk"), Lang.t("As de Coeur : plus tu as perdu de vie, plus ton attaque est multipliée.")),
-            term(Lang.t("Coffre"), Lang.f("Jauge de Carreau, jusqu'à {0}. Ton bouclier inutilisé s'y garde, multiplié "
-                + "par tes Carreaux. L'As de Carreau le vide en Puissance.", Lang.big(LastingEffects.MAX_VAULT))),
+            term(Lang.t("Coffre"), Lang.f("Jauge de Carreau, jusqu'à {0} fois ton coup de référence ({1} au moins). Ton bouclier "
+                + "inutilisé s'y garde, multiplié par tes Carreaux. L'As de Carreau le vide en Puissance : plein, +{2}.",
+                LastingEffects.VAULT_CAP_REFERENCE_HITS, Lang.big(LastingEffects.MAX_VAULT), CombatContext.GAUGE_POWER_CAP)),
             term(Lang.t("Riposte"), Lang.t("Carreaux : si un symbole de défense sort et que l'ennemi attaque, "
                 + "tu lui renvoies une part de ses coups, plus 20 % du Coffre.")),
             term(Lang.t("Bonne étoile"), Lang.f("Jauge de Trèfle, jusqu'à {0}. Chaque point donne 1 % de chance de "

@@ -19,8 +19,8 @@ import java.util.Random;
 /**
  * As de Carreau, carte offensive (Astra 2026-11-04) : un symbole d'attaque de la
  * machine devient plus fréquent et tout le Coffre est vidé en bonus d'attaque, à
- * la manière du Sang de l'As de Coeur. Coffre plein ({@link LastingEffects#MAX_VAULT}) :
- * +15 000 d'attaque. L'ancien renvoi de 500 % et la contre-attaque sont supprimés.
+ * la manière du Sang de l'As de Coeur. Coffre plein ({@link LastingEffects#getMaxVault()},
+ * 50 coups de référence) : Puissance +5. L'ancien renvoi de 500 % et la contre-attaque sont supprimés.
  * Deck 100 % défense (Astra 2026-11-06) : si aucun symbole d'attaque ne sort, le
  * Coffre vidé explose sur l'ennemi (voir CombatResolver), et sans symbole d'attaque
  * dans la machine, c'est un symbole de défense qui devient plus fréquent.
@@ -64,9 +64,8 @@ public class AceOfDiamondsEffect extends Effect {
     public String getDescription() {
         return Lang.f("Un symbole d'attaque devient plus fréquent (+{2}), ou de défense si la machine n'en a pas. "
             + "Vide le Coffre : Puissance +1 pour {0} fois ton coup de référence de Coffre (+{1} au plus). "
-            + "Sans symbole d'attaque au tirage, le Coffre explose sur l'ennemi ({3} au plus)",
-            VAULT_PER_ATTACK, CombatContext.GAUGE_POWER_CAP, Math.round(BOOST_AMOUNT * power),
-            Lang.big(LastingEffects.MAX_VAULT));
+            + "Sans symbole d'attaque au tirage, le Coffre explose sur l'ennemi (dégâts : tout le Coffre)",
+            VAULT_PER_ATTACK, CombatContext.GAUGE_POWER_CAP, Math.round(BOOST_AMOUNT * power));
     }
 
     @Override

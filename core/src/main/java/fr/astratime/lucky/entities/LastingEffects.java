@@ -284,17 +284,37 @@ public class LastingEffects {
 
     private int capBlood(long value) { return (int) Math.max(0, Math.min(maxBlood, value)); }
 
-    /** Coffre maximum (Astra 2026-11-04) : plein, il donne +15 000 d'attaque à l'As de Carreau. */
+    /**
+     * Coffre maximum de départ (Astra 2026-11-04), celui d'une jauge qui n'appartient à aucun joueur. Celui d'un
+     * joueur suit son coup de référence ({@link #VAULT_CAP_REFERENCE_HITS}), sans descendre sous cette valeur.
+     */
     public static final int MAX_VAULT = 150_000;
+    /**
+     * Coffre maximum d'un joueur, en coups de référence (2026-11-28) : 50, soit Puissance +5 (le plafond) pour
+     * l'As de Carreau, qui donne +1 pour 10 coups de référence. Avant, 150 000 fixes ne valaient plus que +2,1 pour
+     * une Légende et +0,07 au Prestige X, comme le Sang avant la PR #182.
+     */
+    public static final int VAULT_CAP_REFERENCE_HITS = 50;
 
-    /** Ajoute {@code amount} au Coffre, sans dépasser {@link #MAX_VAULT}. */
+    private int maxVault = MAX_VAULT;
+
+    /** Le Coffre de ce joueur se garde jusqu'à {@link #VAULT_CAP_REFERENCE_HITS} fois son coup de référence {@code referenceHit}. */
+    public void setMaxVaultFromReferenceHit(long referenceHit) {
+        maxVault = (int) Math.max(MAX_VAULT, Math.min(Integer.MAX_VALUE, referenceHit * VAULT_CAP_REFERENCE_HITS));
+        vault = capVault(vault);
+    }
+
+    /** @return le Coffre maximum de cette jauge. */
+    public int getMaxVault() { return maxVault; }
+
+    /** Ajoute {@code amount} au Coffre, sans dépasser {@link #getMaxVault()}. */
     public void addVault(int amount) { vault = capVault((long) vault + amount); }
     /** @return le contenu du Coffre. */
     public int getVault() { return vault; }
     /** Vide le Coffre. @return son contenu avant d'être vidé */
     public int consumeVault() { int n = vault; vault = 0; return n; }
 
-    private static int capVault(long value) { return (int) Math.max(0, Math.min(MAX_VAULT, value)); }
+    private int capVault(long value) { return (int) Math.max(0, Math.min(maxVault, value)); }
 
     /** Bonne étoile au plus (jauge de Trèfle). */
     public static final int MAX_LUCKY_STAR = 100;
@@ -388,7 +408,7 @@ public class LastingEffects {
      */
     public double fill(Seizable bonus) {
         return switch (bonus) {
-            case VAULT  -> vault / (double) MAX_VAULT;
+            case VAULT  -> vault / (double) maxVault;
             case BLADES -> Math.min(1.0, blades / (double) SEIZE_FULL_BLADES);
             case BLOOD  -> maxBlood <= 0 ? 0 : blood / (double) maxBlood;
             case STAR   -> luckyStar / (double) MAX_LUCKY_STAR;

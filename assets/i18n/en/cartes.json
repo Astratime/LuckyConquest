@@ -762,6 +762,7 @@
   "Tunnel sans fin": "Endless Tunnel",
   "Un Bingo fait avec au moins un Joker : gains du tirage x{0}.": "A Bingo made with at least one Joker: draw gains x{0}.",
   "Un coup d'épée en plus. Il frappe à {0} % de ta plus grosse attaque du tour.": "One more sword strike. It hits for {0}% of your biggest attack this turn.",
+  "Un symbole d'attaque devient plus fréquent (+{2}), ou de défense si la machine n'en a pas. Vide le Coffre : Puissance +1 pour {0} fois ton coup de référence de Coffre (+{1} au plus). Sans symbole d'attaque au tirage, le Coffre explose sur l'ennemi (dégâts : tout le Coffre)": "An attack symbol becomes more frequent (+{2}), or a defense symbol if the machine has none. Empties the Vault: Power +1 for {0} times your reference hit of Vault (+{1} at most). With no attack symbol on the spin, the Vault explodes on the enemy (damage: the whole Vault)",
   "Un symbole d'attaque devient plus fréquent (+{2}), ou de défense si la machine n'en a pas. Vide le Coffre : Puissance +1 pour {0} fois ton coup de référence de Coffre (+{1} au plus). Sans symbole d'attaque au tirage, le Coffre explose sur l'ennemi ({3} au plus)": "An attack symbol becomes more frequent (+{2}), or a defense symbol if the machine has none. Empties the Vault: Power +1 for {0} times your reference hit of Vault (+{1} at most). With no attack symbol on the spin, the Vault explodes on the enemy ({3} at most)",
   "Usure": "Usury",
   "VAPEUR À FOND": "FULL STEAM",
