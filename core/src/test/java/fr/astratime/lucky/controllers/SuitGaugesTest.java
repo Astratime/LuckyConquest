@@ -4,6 +4,7 @@ import fr.astratime.lucky.entities.Card;
 import fr.astratime.lucky.entities.Enemy;
 import fr.astratime.lucky.entities.LastingEffects;
 import fr.astratime.lucky.entities.Player;
+import fr.astratime.lucky.entities.RankBonus;
 import fr.astratime.lucky.entities.Symbol;
 import fr.astratime.lucky.entities.SymbolRegistry;
 import fr.astratime.lucky.entities.context.CombatContext;
@@ -152,6 +153,25 @@ class SuitGaugesTest {
         assertEquals(150_000, lasting.getVault(), "Coffre plafonné à 150 000 (Astra)");
         assertEquals(1f + CombatContext.GAUGE_POWER_CAP, prepare(new AceOfDiamondsEffect()).getCombatContext().getAttackFactor(),
             1e-6, "Coffre plein : Puissance plafonnée");
+    }
+
+    @Test
+    void fullVaultGivesMaxPowerAtLegendPrestigeTen() {
+        // Astra 2026-11-28 : Coffre plein, l'As de Carreau ne donnait que +0,07 au Prestige X (150 000 fixes)
+        RankBonus bonus = fr.astratime.lucky.progress.Rank.LEGENDE.getBonus().withPrestige(10);
+        Player legend = new Player("Légende", 100, List.of(), bonus, Symbol.classicReels());
+        LastingEffects gauges = legend.getLastingEffects();
+        assertEquals(Player.referenceHit(bonus) * LastingEffects.VAULT_CAP_REFERENCE_HITS, gauges.getMaxVault());
+        gauges.addVault(Integer.MAX_VALUE);
+        assertEquals(gauges.getMaxVault(), gauges.getVault());
+        TurnContext turn = new PreparationResolver().resolve(List.of(new AceOfDiamondsEffect()), legend, enemy);
+        assertEquals(1f + CombatContext.GAUGE_POWER_CAP, turn.getCombatContext().getAttackFactor(), 1e-3,
+            "Coffre plein : Puissance +5 quel que soit le rang ou le Prestige");
+    }
+
+    @Test
+    void lowRankVaultKeepsTheOldMaximum() {
+        assertEquals(LastingEffects.MAX_VAULT, lasting.getMaxVault(), "sans rang : 150 000, comme avant");
     }
 
     @Test

@@ -34,7 +34,10 @@ public enum FullPotential {
             // Sang : compté plein (MAX_BLOOD) dès que la jauge du joueur est pleine, quel que soit son maximum
             int blood = lasting.getBlood() >= lasting.getMaxBlood() ? LastingEffects.MAX_BLOOD
                 : Math.min(lasting.getBlood(), LastingEffects.MAX_BLOOD - 1);
-            return new Gauges(blood, lasting.getVault(), lasting.getLuckyStar(), lasting.getBlades());
+            // Coffre : de même compté plein (MAX_VAULT) dès que le Coffre du joueur est plein
+            int vault = lasting.getVault() >= lasting.getMaxVault() ? LastingEffects.MAX_VAULT
+                : Math.min(lasting.getVault(), LastingEffects.MAX_VAULT - 1);
+            return new Gauges(blood, vault, lasting.getLuckyStar(), lasting.getBlades());
         }
 
         /** @return ces jauges, avec les Lames lues après la pose. */

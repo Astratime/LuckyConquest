@@ -99,6 +99,7 @@
   "Garde": "Guard",
   "Gel": "Freeze",
   "Gong": "Gong",
+  "Jauge de Carreau, jusqu'à {0} fois ton coup de référence ({1} au moins). Ton bouclier inutilisé s'y garde, multiplié par tes Carreaux. L'As de Carreau le vide en Puissance : plein, +{2}.": "Diamonds gauge, up to {0} times your reference hit ({1} at least). Your unused shield is kept there, multiplied by your Diamonds. The Ace of Diamonds empties it into Power: full, +{2}.",
   "Jauge de Carreau, jusqu'à {0}. Ton bouclier inutilisé s'y garde, multiplié par tes Carreaux. L'As de Carreau le vide en Puissance.": "Diamonds gauge, up to {0}. Your unused shield is kept there, multiplied by your Diamonds. The Ace of Diamonds empties it into Power.",
   "Jauge de Coeur, jusqu'à {0} fois tes PV max. Le soin au-delà de tes PV max s'y garde. L'As de Coeur la vide en Puissance : +1 par PV max de Sang (+{1} au plus).": "Hearts gauge, up to {0} times your max HP. Healing beyond your max HP is kept here. The Ace of Hearts empties it into Power: +1 per max HP of Blood (+{1} at most).",
   "Jauge de Pique. Chaque Lame donne +{0} d'attaque à tes symboles. L'As de Pique et la Guillotine les encaissent.": "Spades gauge. Each Blade gives +{0} attack to your symbols. The Ace of Spades and the Guillotine cash them in.",

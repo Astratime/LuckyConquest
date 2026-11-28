@@ -148,7 +148,7 @@ final class CombatEffectRows {
                 Lang.f("Coffre {0}", lasting.getVault()), Lang.t("Coffre"),
                 Lang.f("Jauge de Carreau, jusqu'à {0}. Ton bouclier inutilisé s'y garde, multiplié par les Carreaux "
                     + "joués ce tour. Tes Carreaux joués en Couleur ou en Suite la remplissent. L'As de Carreau le vide "
-                    + "en Puissance (+1 pour 10 fois ton coup de référence, +{1} au plus).", Lang.big(LastingEffects.MAX_VAULT),
+                    + "en Puissance (+1 pour 10 fois ton coup de référence, +{1} au plus).", Lang.big(lasting.getMaxVault()),
                     CombatContext.GAUGE_POWER_CAP)));
         }
         if (lasting.getLuckyStar() > 0) {
