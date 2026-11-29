@@ -26,7 +26,7 @@ class StoryLogTest {
         deck.put("1_coeur+", 1);
         deck.put("heraut+", 1);
         return new StoryLog.Entry(mode, chapter, true, floor, 3, enemy.name(), true, Rank.LEGENDE.name(), 10, won, 32, 3,
-            150_000, 120_000, 205_371, won ? 0 : 42.5, 9_000_000, deck, List.of(Symbol.FLAME.name(), Symbol.GONG.name()));
+            150_000, 120_000, 205_371, won ? 0 : 42.5, 9_000_000, deck, List.of(Symbol.FLAME.name(), Symbol.GONG.name()), true);
     }
 
     @Test
@@ -40,6 +40,7 @@ class StoryLogTest {
         List<String> lines = Files.readAllLines(file);
         assertEquals(StoryLog.HEADER, lines.get(0));
         assertEquals(4, lines.size());
+        assertTrue(lines.get(1).endsWith(";true"), "un combat en mode ADMIN est marqué");
 
         List<BalanceSimulator.LoggedStoryFight> fights = BalanceSimulator.readStoryLog(file);
         assertEquals(3, fights.size());

@@ -17,7 +17,7 @@ import java.nio.file.StandardOpenOption;
  * Bingo, dégâts, gains) et {@code ENNEMI} (PV perdus pendant son tour), enfin {@code FIN}. Les valeurs sont écrites
  * {@code clé=valeur}.
  *
- * <p>Le mode ADMIN et le tutoriel n'y écrivent rien. Au-delà de {@link #MAX_BYTES}, le fichier devient
+ * <p>Le tutoriel n'y écrit rien ; le mode ADMIN y écrit, sa ligne COMBAT marquée {@code admin=true}. Au-delà de {@link #MAX_BYTES}, le fichier devient
  * {@code .1} (l'ancien {@code .1} est effacé) et un nouveau commence. N'échoue jamais.
  */
 public final class CombatLog {

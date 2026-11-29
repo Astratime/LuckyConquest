@@ -591,8 +591,8 @@ abstract class GameScreenRun extends GameScreenBase {
         List<String> machine = new ArrayList<>();
         for (Symbol symbol : profile.getMachine()) machine.add(symbol.name());
         CombatLog.append(CombatLog.DEFAULT_FILE, String.format(java.util.Locale.ROOT,
-            "COMBAT date=%s mode=%s ennemi=%s dore=%b rang=%s prestige=%d pv=%d/%d gains=%.0f cout_tirage=%.0f deck=%s machine=%s",
-            java.time.LocalDateTime.now().withNano(0), mode, state.getEnemy().getKind().name(), state.getEnemy().isGolden(),
+            "COMBAT date=%s admin=%b mode=%s ennemi=%s dore=%b rang=%s prestige=%d pv=%d/%d gains=%.0f cout_tirage=%.0f deck=%s machine=%s",
+            java.time.LocalDateTime.now().withNano(0), profile.isAdmin(), mode, state.getEnemy().getKind().name(), state.getEnemy().isGolden(),
             profile.getRank() == null ? "-" : profile.getRank().name(), profile.getActivePrestige(), state.getPlayer().getHp(),
             state.getPlayer().getMaxHp(), state.getPlayer().getGains(), (double) gameController.getSpinCost(),
             String.join(",", deck), String.join(",", machine)));
@@ -614,7 +614,7 @@ abstract class GameScreenRun extends GameScreenBase {
             gameController.getStake().percent, profile.getDeck(), machine));
     }
 
-    /** Combat de l'Histoire, du Croupier ou du mode sans fin terminé : une ligne au journal de l'Histoire (ni ADMIN, ni tutoriel). */
+    /** Combat de l'Histoire, du Croupier ou du mode sans fin terminé : une ligne au journal de l'Histoire (pas le tutoriel ; ADMIN marqué). */
     void logStory(boolean won) {
         if (!combatLogOn) return;
         String mode;
@@ -636,7 +636,7 @@ abstract class GameScreenRun extends GameScreenBase {
             state.getEnemy().getKind().name(), run.isBossStage(), profile.getRank() == null ? null : profile.getRank().name(),
             profile.getActivePrestige(), won, state.getTurnNumber(), state.getEnemy().getPhase(), combatHpStart,
             state.getPlayer().getHp(), state.getPlayer().getMaxHp(), 100.0 * state.getEnemy().getHpRatio(),
-            state.getPlayer().getGains(), profile.getDeck(), machine));
+            state.getPlayer().getGains(), profile.getDeck(), machine, profile.isAdmin()));
     }
 
     /** @return les pièces gagnées à la fin de ce combat (voir {@link PlayerProfile#combatReward}). */
