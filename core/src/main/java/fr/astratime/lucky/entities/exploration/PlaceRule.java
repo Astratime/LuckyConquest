@@ -104,6 +104,43 @@ public enum PlaceRule {
     /** @return la règle, en quelques phrases courtes, ou {@code null} sans règle. */
     public String getDescription() { return Lang.t(description); }
 
+    /**
+     * @return un tour où la règle joue à coup sûr (le Croupier l'impose pour un seul tour : elle s'y déclenche
+     *         comme à ce tour-là)
+     */
+    public int triggerTurn() {
+        return switch (this) {
+            case GRISOU -> FIREDAMP_PERIOD;
+            case MAREE -> HIGH_TIDE;
+            case MANEGE -> CAROUSEL_PERIOD;
+            case WAGON_BONDE -> CROWDED_PERIOD;
+            case VERGLAS -> ICE_PERIOD;
+            case MINUIT -> MIDNIGHT_PERIOD;
+            default -> 1;
+        };
+    }
+
+    /** @return ce que fait la règle quand le Croupier l'impose pour un seul tour. */
+    public String getTurnDescription() {
+        return switch (this) {
+            case NONE -> null;
+            case SCORBUT -> Lang.t("Ce tour, une carte de ta main devient Scorbut. Tant qu'elle reste en main, ton tirage donne "
+                + "moitié moins d'attaque, de défense et de gains.");
+            case GRISOU -> Lang.f("À la fin de ce tour, une explosion te retire {0} % de tes PV max. Ton bouclier te protège.",
+                FIREDAMP_PERCENT);
+            case MAREE -> Lang.f("Marée haute ce tour : ton attaque baisse de {0} %.", HIGH_TIDE_MALUS);
+            case MANEGE -> Lang.t("Ce tour, un de tes rouleaux, au hasard, est bloqué pour ton tirage.");
+            case SOIF -> Lang.f("Ce tour, tes soins sont divisés par {0}. Sans soin, tu perds {1} % de tes PV max.",
+                THIRST_HEAL_DIVISOR, THIRST_PERCENT);
+            case WAGON_BONDE -> Lang.n(CROWDED_PLAYS, "Ce tour, tu joues {0} carte de moins.", "Ce tour, tu joues {0} cartes de moins.",
+                CROWDED_PLAYS);
+            case VERGLAS -> Lang.f("Ce tour, tes combinaisons ne donnent que {0} % de leur Puissance.", ICE_COMBO_PERCENT);
+            case PRESAGE -> Lang.f("Ce tour, un symbole de ta machine est annoncé. S'il sort, Puissance +{0}. Sinon, il frappe "
+                + "{1} % plus fort.", OMEN_POWER, OMEN_ENEMY_PERCENT);
+            case MINUIT -> Lang.t("Minuit sonne ce tour : il joue deux tours de suite.");
+        };
+    }
+
     /** @return {@code true} si le Scorbut remplace une carte de la main au tour {@code turn} (à partir de 1). */
     public boolean scurvyArrives(int turn) {
         return this == SCORBUT && (turn - 1) % SCURVY_PERIOD == 0;

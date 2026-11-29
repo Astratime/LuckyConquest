@@ -1289,11 +1289,17 @@ public enum EnemyKind {
     // ----- Boss secret : le Croupier, ouvert après le Désert de Braise et le chapitre 6 difficile -----
 
     GRAND_CROUPIER("Le Croupier", "LE CROUPIER",
-        "Il t'a tout appris. Il tient toutes les machines. Il joue avec ton deck et saisit tes bonus. Blessé, il truque ta table. "
+        "Il t'a tout appris. Il tient toutes les machines. Il retourne ton deck contre toi et saisit tes bonus. Sa machine garde "
+            + "les symboles des boss que tu as vaincus. Chaque tour, il impose la règle d'un lieu. Blessé, il truque ta table. "
             + "Presque vaincu, il joue cartes sur table.",
         2_000_000, 150, 2,
-        weights(EnemySymbol.SWORD, 2, EnemySymbol.SHIELD, 1, EnemySymbol.POTION, 1, EnemySymbol.RAGE, 1,
-            EnemySymbol.MIRROR, 1),
+        // Astra, 2026-11-29 : sa machine garde des symboles des boss déjà vaincus (choix de Claude : un par grand
+        // adversaire, voir CROUPIER_TROPHIES), et l'Épée pèse plus pour qu'il frappe toujours autant.
+        weights(EnemySymbol.SWORD, 5, EnemySymbol.SHIELD, 1, EnemySymbol.POTION, 1, EnemySymbol.RAGE, 1,
+            EnemySymbol.MIRROR, 1,
+            EnemySymbol.BLIND, 1, EnemySymbol.FREEZE, 1, EnemySymbol.KNELL, 1, EnemySymbol.VENOM, 1,
+            EnemySymbol.ZERO, 1, EnemySymbol.ALL_IN, 1, EnemySymbol.SEAL, 1, EnemySymbol.HOUSE_EDGE, 1,
+            EnemySymbol.SHORT_CIRCUIT, 1),
         deck(new int[] {3, 6, 9, 12, 14}, new int[] {4, 8, 12},
             new int[] {5, 9, 13, 14}, new int[] {3, 7, 11}),
         List.of(Card.Suit.PIQUE, Card.Suit.CARREAU, Card.Suit.TREFLE, Card.Suit.COEUR),
@@ -1328,6 +1334,15 @@ public enum EnemyKind {
     public static final int CROUPIER_SEIZE_PERCENT = 50;
     /** Jauge en dessous de laquelle (part de son maximum) le Croupier préfère saisir tes combinaisons. */
     public static final double CROUPIER_SEIZE_COMBO_FILL = 0.25;
+    /**
+     * Symboles des boss vaincus que garde la machine du Croupier (Astra, 2026-11-29 ; choix de Claude) : Aveuglement
+     * (Port), Gel (Palace des Neiges), Glas (Temple du Destin), Venin (Désert de Braise), Zéro (Reine des Tables), Tapis
+     * (Joueur Fou), Scellé (Collectionneur), Avantage de la maison (la Maison), Court-circuit (Machine Originelle).
+     */
+    public static final List<EnemySymbol> CROUPIER_TROPHIES = List.of(EnemySymbol.BLIND, EnemySymbol.FREEZE,
+        EnemySymbol.KNELL, EnemySymbol.VENOM, EnemySymbol.ZERO, EnemySymbol.ALL_IN, EnemySymbol.SEAL,
+        EnemySymbol.HOUSE_EDGE, EnemySymbol.SHORT_CIRCUIT);
+
     /** Phase 3 du Croupier : il voit ta main et joue cette carte de plus à chaque tour. */
     public static final int  CROUPIER_OPEN_PLAYS = 1;
 
@@ -1925,6 +1940,9 @@ public enum EnemyKind {
      *         effets offensifs, jamais des Boucliers (voir {@link EnemyCards#shadowDeck(java.util.List, boolean)})
      */
     public boolean turnsCopiesIntoAttacks() { return this == GRAND_CROUPIER; }
+
+    /** @return {@code true} pour le Croupier : à chaque tour, il impose la règle d'un lieu, pour ce tour seulement. */
+    public boolean imposesTurnRules() { return this == GRAND_CROUPIER; }
 
     /** @return les tours que dure le combat (le Temps Mort), 0 s'il n'y a pas de limite. */
     public int getTurnLimit() { return this == TEMPS_MORT ? TIME_LIMIT : 0; }
