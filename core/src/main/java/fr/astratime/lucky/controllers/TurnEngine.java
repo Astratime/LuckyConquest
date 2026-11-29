@@ -103,7 +103,7 @@ public class TurnEngine {
             gameState.getPlayer(),
             gameState.getEnemy(),
             gameState.getActiveRule(),
-            gameState.getTurnNumber()
+            gameState.getRuleTurn()
         );
         applyDebt(turnContext, gameState);
         applyStake(turnContext, stake);
@@ -159,7 +159,7 @@ public class TurnEngine {
         EnemyTurnResult enemyTurn = enemyPhase(player, enemy, result, turnContext, afterCombat);
         // Minuit (Manoir hanté) : l'horloge sonne, l'ennemi rejoue aussitôt un tour entier.
         EnemyTurnResult midnightTurn = null;
-        if (enemyTurn != null && gameState.getActiveRule().isMidnight(gameState.getTurnNumber())
+        if (enemyTurn != null && gameState.getActiveRule().isMidnight(gameState.getRuleTurn())
             && !enemy.isDefeated() && !player.isDefeated()) {
             midnightTurn = enemyPhase(player, enemy, result, turnContext, afterCombat);
             if (midnightTurn != null) {
@@ -438,7 +438,7 @@ public class TurnEngine {
     private List<Event> endOfTurnHazards(GameState gameState, Player player, Enemy enemy) {
         // Coup de grisou (Mines d'Or) : il frappe le joueur seul, son bouclier le protège
         List<Event> firedamp = new ArrayList<>();
-        boolean explodes = gameState.getActiveRule().firedampExplodes(gameState.getTurnNumber()) && !player.isDefeated()
+        boolean explodes = gameState.getActiveRule().firedampExplodes(gameState.getRuleTurn()) && !player.isDefeated()
             && !enemy.isDefeated();
         if (explodes && player.getLastingEffects().useLamp()) { // Lampe à carbure : le grisou est évité
             firedamp.add(new StatusEvent(Lang.t("LAMPE À CARBURE : GRISOU ÉVITÉ"), EffectPopup.Style.DEFENSE));

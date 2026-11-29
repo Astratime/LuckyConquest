@@ -274,7 +274,7 @@ public class GameController {
      *         qu'il laisse dehors
      */
     private Enemy createEnemy(EnemyKind kind, Player player) {
-        Enemy enemy = kind.copiesPlayerDeck() ? new Enemy(kind, EnemyCards.shadowDeck(player.getAllCards()), difficulty)
+        Enemy enemy = kind.copiesPlayerDeck() ? new Enemy(kind, EnemyCards.shadowDeck(player.getAllCards(), kind.turnsCopiesIntoAttacks()), difficulty)
             : new Enemy(kind, difficulty);
         if (kind.bansFamily()) {
             CardFamily[] families = CardFamily.values();
@@ -414,10 +414,28 @@ public class GameController {
             player.getStakeableGains(), getPot().getAmount(), stake.percent, ids(player.getCurrentHand())));
     }
 
+    /**
+     * Le Croupier (Astra, 2026-11-29) : au début de chaque tour, il impose la règle d'un lieu de l'Exploration, tirée
+     * au hasard, pour ce tour seulement. Aucune contre les autres ennemis.
+     */
+    private void imposeTurnRule() {
+        if (!gameState.getEnemy().getKind().imposesTurnRules() || gameState.getEnemy().isDefeated()) {
+            gameState.setTurnRule(PlaceRule.NONE);
+            return;
+        }
+        PlaceRule[] rules = PlaceRule.values();
+        PlaceRule rule = rules[1 + random.nextInt(rules.length - 1)]; // jamais NONE, la première
+        gameState.setTurnRule(rule);
+        turnNotices.add(new EffectPopup(Lang.f("RÈGLE DU CROUPIER : {0}", rule.getName().toUpperCase()),
+            EffectPopup.Style.SPECIAL, PopupScale.MAX_INTENSITY));
+        log("REGLE " + rule.name());
+    }
+
     private DrawResult drawCardsUnlogged() {
         Player player = gameState.getPlayer();
         LastingEffects lasting = player.getLastingEffects();
         turnNotices.clear();
+        imposeTurnRule();
         // Abordage, Vol à la tire : les cartes volées depuis assez longtemps reviennent dans le deck, avant la pioche.
         for (Card back : player.returnStolenCards()) {
             turnNotices.add(new EffectPopup(Lang.f("{0} REVIENT DANS TON DECK", back.getName().toUpperCase()),
@@ -437,11 +455,11 @@ public class GameController {
             turnNotices.add(new EffectPopup(Lang.n(buried, "ÉBOULEMENT : {0} CARTE DE MOINS",
                 "ÉBOULEMENT : {0} CARTES DE MOINS", buried), EffectPopup.Style.DAMAGE, PopupScale.SECONDARY_INTENSITY));
         }
-        if (gameState.getActiveRule().isIcy(gameState.getTurnNumber())) { // Verglas (Palace des Neiges)
+        if (gameState.getActiveRule().isIcy(gameState.getRuleTurn())) { // Verglas (Palace des Neiges)
             turnNotices.add(new EffectPopup(Lang.f("VERGLAS : COMBINAISONS À {0} %", PlaceRule.ICE_COMBO_PERCENT),
                 EffectPopup.Style.DAMAGE, PopupScale.SECONDARY_INTENSITY));
         }
-        if (gameState.getActiveRule().isCrowded(gameState.getTurnNumber())) { // Wagon bondé (Rapide de Minuit)
+        if (gameState.getActiveRule().isCrowded(gameState.getRuleTurn())) { // Wagon bondé (Rapide de Minuit)
             turnNotices.add(new EffectPopup(Lang.n(PlaceRule.CROWDED_PLAYS, "WAGON BONDÉ : {0} CARTE JOUÉE DE MOINS",
                 "WAGON BONDÉ : {0} CARTES JOUÉES DE MOINS", PlaceRule.CROWDED_PLAYS), EffectPopup.Style.DAMAGE,
                 PopupScale.SECONDARY_INTENSITY));
@@ -499,7 +517,7 @@ public class GameController {
             }
         }
         // Scorbut (Port des Contrebandiers) : il remplace une carte piochée.
-        if (gameState.getActiveRule().scurvyArrives(gameState.getTurnNumber()) && !added.isEmpty()) {
+        if (gameState.getActiveRule().scurvyArrives(gameState.getRuleTurn()) && !added.isEmpty()) {
             int index = random.nextInt(added.size());
             Card replaced = added.get(index);
             Card scurvy = cardFactory.apply(PlaceRule.SCURVY_CARD);
@@ -992,7 +1010,7 @@ public class GameController {
     /** @return les cartes que le joueur peut jouer ce tour (plus sous l'effet de Dans la manche). */
     public int getPlayLimit() {
         LastingEffects lasting = gameState.getPlayer().getLastingEffects();
-        int crowded = gameState.getActiveRule().isCrowded(gameState.getTurnNumber()) ? PlaceRule.CROWDED_PLAYS : 0;
+        int crowded = gameState.getActiveRule().isCrowded(gameState.getRuleTurn()) ? PlaceRule.CROWDED_PLAYS : 0;
         return Math.max(1, Math.max(DEFAULT_PLAY_LIMIT, lasting.getExtraPlays()) + lasting.getBonusPlays() - crowded - seals
             - lasting.getDizzy()); // Scellé (les Éclats dispersés), Vertige (L'Ascension)
     }

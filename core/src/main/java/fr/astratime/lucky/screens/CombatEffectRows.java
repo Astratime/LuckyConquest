@@ -274,6 +274,12 @@ final class CombatEffectRows {
 
     /** La règle du lieu : Scorbut, prochain coup de grisou, niveau de la marée, prochain tour de manège, Soif. */
     private void addPlaceRuleRow(List<SidePanel.EffectRow> rows, GameState state, TextureRegion skull) {
+        PlaceRule imposed = state.getTurnRule();
+        if (imposed != PlaceRule.NONE && state.getActiveRule() == imposed) { // le Croupier impose une règle pour ce tour
+            rows.add(new SidePanel.EffectRow(skull, null, Lang.f("Règle : {0}", imposed.getName()),
+                Lang.f("Règle du Croupier : {0}", imposed.getName()), imposed.getTurnDescription()));
+            return;
+        }
         int turn = state.getTurnNumber();
         PlaceRule rule = state.getPlaceRule();
         switch (state.getActiveRule()) {

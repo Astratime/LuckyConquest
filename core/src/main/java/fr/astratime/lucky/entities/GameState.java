@@ -39,7 +39,10 @@ public class GameState {
     }
 
     /** Incrémente le numéro de tour, appelé à la fin de chaque tour résolu. */
-    public void nextTurn() { turnNumber++; }
+    public void nextTurn() {
+        turnNumber++;
+        turnRule = PlaceRule.NONE; // la règle imposée par le Croupier ne dure qu'un tour
+    }
 
     /** @return le joueur de la partie en cours. */
     public Player getPlayer()     { return player; }
@@ -76,6 +79,24 @@ public class GameState {
      *         d'air du joueur
      */
     public PlaceRule getActiveRule() {
-        return player.getLastingEffects().getBubbleTurns() > 0 ? PlaceRule.NONE : placeRule;
+        if (player.getLastingEffects().getBubbleTurns() > 0) return PlaceRule.NONE;
+        return turnRule != PlaceRule.NONE ? turnRule : placeRule;
+    }
+
+    /** La règle que le Croupier impose pour ce tour seulement ({@link PlaceRule#NONE} : aucune). */
+    private PlaceRule turnRule = PlaceRule.NONE;
+
+    /** Le Croupier impose {@code rule} pour ce tour seulement ({@link PlaceRule#NONE} : plus de règle imposée). */
+    public void setTurnRule(PlaceRule rule) { turnRule = rule == null ? PlaceRule.NONE : rule; }
+
+    /** @return la règle imposée par le Croupier pour ce tour ({@link PlaceRule#NONE} : aucune). */
+    public PlaceRule getTurnRule() { return turnRule; }
+
+    /**
+     * @return le tour qui compte pour la règle active : le tour en cours ; celui où la règle se déclenche quand le
+     *         Croupier l'impose pour ce tour (voir {@link PlaceRule#triggerTurn()})
+     */
+    public int getRuleTurn() {
+        return turnRule != PlaceRule.NONE && getActiveRule() == turnRule ? turnRule.triggerTurn() : turnNumber;
     }
 }

@@ -1289,11 +1289,17 @@ public enum EnemyKind {
     // ----- Boss secret : le Croupier, ouvert après le Désert de Braise et le chapitre 6 difficile -----
 
     GRAND_CROUPIER("Le Croupier", "LE CROUPIER",
-        "Il t'a tout appris. Il tient toutes les machines. Il joue avec ton deck et saisit tes bonus. Blessé, il truque ta table. "
+        "Il t'a tout appris. Il tient toutes les machines. Il retourne ton deck contre toi et saisit tes bonus. Sa machine garde "
+            + "les symboles des boss que tu as vaincus. Chaque tour, il impose la règle d'un lieu. Blessé, il truque ta table. "
             + "Presque vaincu, il joue cartes sur table.",
         2_000_000, 150, 2,
-        weights(EnemySymbol.SWORD, 2, EnemySymbol.SHIELD, 1, EnemySymbol.POTION, 1, EnemySymbol.RAGE, 1,
-            EnemySymbol.MIRROR, 1),
+        // Astra, 2026-11-29 : sa machine garde des symboles des boss déjà vaincus (choix de Claude : un par grand
+        // adversaire, voir CROUPIER_TROPHIES), et l'Épée pèse plus pour qu'il frappe toujours autant.
+        weights(EnemySymbol.SWORD, 5, EnemySymbol.SHIELD, 1, EnemySymbol.POTION, 1, EnemySymbol.RAGE, 1,
+            EnemySymbol.MIRROR, 1,
+            EnemySymbol.BLIND, 1, EnemySymbol.FREEZE, 1, EnemySymbol.KNELL, 1, EnemySymbol.VENOM, 1,
+            EnemySymbol.ZERO, 1, EnemySymbol.ALL_IN, 1, EnemySymbol.SEAL, 1, EnemySymbol.HOUSE_EDGE, 1,
+            EnemySymbol.SHORT_CIRCUIT, 1),
         deck(new int[] {3, 6, 9, 12, 14}, new int[] {4, 8, 12},
             new int[] {5, 9, 13, 14}, new int[] {3, 7, 11}),
         List.of(Card.Suit.PIQUE, Card.Suit.CARREAU, Card.Suit.TREFLE, Card.Suit.COEUR),
@@ -1310,8 +1316,12 @@ public enum EnemyKind {
      * sur 10 au simulateur (moyenne de 10 profils). Avant : force x360, 1 Md PV, 0 %. Avec x215, 250 M PV, les soins
      * de l'Histoire difficile ({@link #HARD_STORY_MAX_HEAL_PERCENT}) et ses Saisies ({@link #CROUPIER_SEIZE_PERCENT}) :
      * environ 30 % (deck Malin 0-5 %, Carreau 60-75 %).
+     * Astra, 2026-11-29 : avec un deck Coeur/Trèfle/Bluffeur et 11 rouleaux rares, il était battu 100 % du temps au
+     * Prestige X (ses copies n'étaient que des Boucliers). Ses copies deviennent des Attaques
+     * ({@link #turnsCopiesIntoAttacks()}) et sa force passe à x170 : environ 30 % avec cet équipement, ~20 % pour
+     * les profils avec la même machine ; toujours plus fort que la Machine Originelle difficile (~50 %).
      */
-    public static final int  CROUPIER_POWER = 21_500;
+    public static final int  CROUPIER_POWER = 17_000;
     public static final int  CROUPIER_SPIN_COST = 5_000;
     /** Phase 2 du Croupier : chaque table truquée tient ce nombre de tirages du joueur. */
     public static final int  CROUPIER_RIG_TURNS = 2;
@@ -1324,6 +1334,15 @@ public enum EnemyKind {
     public static final int CROUPIER_SEIZE_PERCENT = 50;
     /** Jauge en dessous de laquelle (part de son maximum) le Croupier préfère saisir tes combinaisons. */
     public static final double CROUPIER_SEIZE_COMBO_FILL = 0.25;
+    /**
+     * Symboles des boss vaincus que garde la machine du Croupier (Astra, 2026-11-29 ; choix de Claude) : Aveuglement
+     * (Port), Gel (Palace des Neiges), Glas (Temple du Destin), Venin (Désert de Braise), Zéro (Reine des Tables), Tapis
+     * (Joueur Fou), Scellé (Collectionneur), Avantage de la maison (la Maison), Court-circuit (Machine Originelle).
+     */
+    public static final List<EnemySymbol> CROUPIER_TROPHIES = List.of(EnemySymbol.BLIND, EnemySymbol.FREEZE,
+        EnemySymbol.KNELL, EnemySymbol.VENOM, EnemySymbol.ZERO, EnemySymbol.ALL_IN, EnemySymbol.SEAL,
+        EnemySymbol.HOUSE_EDGE, EnemySymbol.SHORT_CIRCUIT);
+
     /** Phase 3 du Croupier : il voit ta main et joue cette carte de plus à chaque tour. */
     public static final int  CROUPIER_OPEN_PLAYS = 1;
 
@@ -1915,6 +1934,15 @@ public enum EnemyKind {
 
     /** @return {@code true} s'il joue avec une copie du deck du joueur (l'Ombre du Joueur). */
     public boolean copiesPlayerDeck() { return has(EnemyTrait.COPIES_PLAYER_DECK); }
+
+    /**
+     * @return {@code true} pour le Croupier : les cartes spéciales qu'il copie deviennent toutes des Attaques ou des
+     *         effets offensifs, jamais des Boucliers (voir {@link EnemyCards#shadowDeck(java.util.List, boolean)})
+     */
+    public boolean turnsCopiesIntoAttacks() { return this == GRAND_CROUPIER; }
+
+    /** @return {@code true} pour le Croupier : à chaque tour, il impose la règle d'un lieu, pour ce tour seulement. */
+    public boolean imposesTurnRules() { return this == GRAND_CROUPIER; }
 
     /** @return les tours que dure le combat (le Temps Mort), 0 s'il n'y a pas de limite. */
     public int getTurnLimit() { return this == TEMPS_MORT ? TIME_LIMIT : 0; }
