@@ -111,11 +111,24 @@ public final class EnemyCards {
      * @return le deck sombre copié sur {@code playerCards}
      */
     public static List<Card> shadowDeck(List<Card> playerCards) {
+        return shadowDeck(playerCards, false);
+    }
+
+    /**
+     * Comme {@link #shadowDeck(List)} ; avec {@code turnedAgainstYou} (le Croupier, Astra 2026-11-29), chaque carte
+     * spéciale qui serait un Bouclier devient une Attaque : il joue ton deck contre toi, quel qu'il soit. Avant, un deck
+     * sans cartes d'attaque ne lui laissait que des Boucliers, et il ne frappait presque plus.
+     *
+     * @return le deck sombre copié sur {@code playerCards}
+     */
+    public static List<Card> shadowDeck(List<Card> playerCards, boolean turnedAgainstYou) {
         List<Card> cards = new ArrayList<>();
         for (Card card : playerCards) {
             boolean suited = card.getSuit() != null;
             int rank = suited ? (card.getRank() == 1 ? MAX_RANK : Math.clamp(card.getRank(), 2, MAX_RANK)) : SHADOW_SPECIAL_RANK;
-            String role = suited ? "suit" : shadowRole(card).name().toLowerCase();
+            ShadowRole shadowRole = suited ? null : shadowRole(card);
+            if (turnedAgainstYou && shadowRole == ShadowRole.SHIELD) shadowRole = ShadowRole.ATTACK;
+            String role = suited ? "suit" : shadowRole.name().toLowerCase();
             cards.add(new Card(SHADOW_PREFIX + role + "_" + card.getId(), card.getName(), card.getAssetPath(), List.of(),
                 card.getSuit(), rank));
         }

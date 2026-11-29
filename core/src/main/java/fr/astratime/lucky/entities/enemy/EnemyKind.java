@@ -1310,8 +1310,12 @@ public enum EnemyKind {
      * sur 10 au simulateur (moyenne de 10 profils). Avant : force x360, 1 Md PV, 0 %. Avec x215, 250 M PV, les soins
      * de l'Histoire difficile ({@link #HARD_STORY_MAX_HEAL_PERCENT}) et ses Saisies ({@link #CROUPIER_SEIZE_PERCENT}) :
      * environ 30 % (deck Malin 0-5 %, Carreau 60-75 %).
+     * Astra, 2026-11-29 : avec un deck Coeur/Trèfle/Bluffeur et 11 rouleaux rares, il était battu 100 % du temps au
+     * Prestige X (ses copies n'étaient que des Boucliers). Ses copies deviennent des Attaques
+     * ({@link #turnsCopiesIntoAttacks()}) et sa force passe à x170 : environ 30 % avec cet équipement, ~20 % pour
+     * les profils avec la même machine ; toujours plus fort que la Machine Originelle difficile (~50 %).
      */
-    public static final int  CROUPIER_POWER = 21_500;
+    public static final int  CROUPIER_POWER = 17_000;
     public static final int  CROUPIER_SPIN_COST = 5_000;
     /** Phase 2 du Croupier : chaque table truquée tient ce nombre de tirages du joueur. */
     public static final int  CROUPIER_RIG_TURNS = 2;
@@ -1915,6 +1919,12 @@ public enum EnemyKind {
 
     /** @return {@code true} s'il joue avec une copie du deck du joueur (l'Ombre du Joueur). */
     public boolean copiesPlayerDeck() { return has(EnemyTrait.COPIES_PLAYER_DECK); }
+
+    /**
+     * @return {@code true} pour le Croupier : les cartes spéciales qu'il copie deviennent toutes des Attaques ou des
+     *         effets offensifs, jamais des Boucliers (voir {@link EnemyCards#shadowDeck(java.util.List, boolean)})
+     */
+    public boolean turnsCopiesIntoAttacks() { return this == GRAND_CROUPIER; }
 
     /** @return les tours que dure le combat (le Temps Mort), 0 s'il n'y a pas de limite. */
     public int getTurnLimit() { return this == TEMPS_MORT ? TIME_LIMIT : 0; }

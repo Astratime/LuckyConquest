@@ -274,7 +274,7 @@ public class GameController {
      *         qu'il laisse dehors
      */
     private Enemy createEnemy(EnemyKind kind, Player player) {
-        Enemy enemy = kind.copiesPlayerDeck() ? new Enemy(kind, EnemyCards.shadowDeck(player.getAllCards()), difficulty)
+        Enemy enemy = kind.copiesPlayerDeck() ? new Enemy(kind, EnemyCards.shadowDeck(player.getAllCards(), kind.turnsCopiesIntoAttacks()), difficulty)
             : new Enemy(kind, difficulty);
         if (kind.bansFamily()) {
             CardFamily[] families = CardFamily.values();

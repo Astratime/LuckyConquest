@@ -254,4 +254,16 @@ class EnemySignaturesTest {
         assertEquals(stealing, events(turn, GainsStolenEvent.class).size(),
             "chaque carte de gains copiée lui vole des gains");
     }
+
+    @Test
+    void theCroupierTurnsCopiedShieldCardsIntoAttacks() {
+        Card plain = new Card("simple", "Simple", "cards/special/z.png", List.of(), null, 1); // ni attaque, ni gains, ni soin
+        Card gains = new Card("gains", "Gains", "cards/special/y.png", List.of(new GainEffect(500)), null, 1);
+        assertEquals(EnemyCards.ShadowRole.SHIELD, EnemyCards.shadowRoleOf(EnemyCards.shadowDeck(List.of(plain)).get(0)),
+            "l'Ombre du Joueur en fait un Bouclier");
+        List<Card> croupier = EnemyCards.shadowDeck(List.of(plain, gains), EnemyKind.GRAND_CROUPIER.turnsCopiesIntoAttacks());
+        assertEquals(EnemyCards.ShadowRole.ATTACK, EnemyCards.shadowRoleOf(croupier.get(0)), "le Croupier en fait une Attaque");
+        assertEquals(EnemyCards.ShadowRole.GAINS, EnemyCards.shadowRoleOf(croupier.get(1)), "les autres rôles ne changent pas");
+        assertFalse(EnemyKind.OMBRE.turnsCopiesIntoAttacks());
+    }
 }
