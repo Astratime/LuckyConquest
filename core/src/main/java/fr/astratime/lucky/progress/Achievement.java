@@ -20,7 +20,7 @@ public enum Achievement {
     BONUS_GAME("Partie bonus", "Jouer un Jeu bonus.", 100_000),
     SQUARE("Carré d'as", "Réussir un Carré.", 100_000),
     MILLION_HIT("Coup d'un million", "Infliger 1 million de dégâts en un coup.", 1_000_000),
-    BILLION_HIT("Coup d'un milliard", "Infliger 1 milliard de dégâts en un coup.", 200_000_000),
+    BILLION_HIT("Coup de dix millions", "Infliger 10 millions de dégâts en un coup.", 200_000_000),
     HIGH_ROLLER("Gros joueur", "Gagner 10 millions de gains en combat, au total.", 2_000_000),
     CHAMPION("Champion", "Gagner 250 combats.", 50_000_000),
     CLOSE_CALL("Sur le fil", "Gagner un combat avec moins de 10 % de ses PV.", 100_000),
@@ -30,7 +30,7 @@ public enum Achievement {
     GREAT_COLLECTOR("Grand collectionneur", "Réussir le Bingo de 25 symboles différents.", 1_000_000_000L),
     BONUS_REGULAR("Habitué du bonus", "Jouer 25 Jeux bonus.", 20_000_000),
     SQUARE_MASTER("Maître des Carrés", "Réussir 25 Carrés.", 20_000_000),
-    TEN_BILLION_HIT("Coup de dix milliards", "Infliger 10 milliards de dégâts en un coup.", 1_000_000_000L),
+    TEN_BILLION_HIT("Coup de cent millions", "Infliger 100 millions de dégâts en un coup.", 1_000_000_000L),
     BILLIONAIRE("Milliardaire", "Gagner 1 milliard de gains en combat, au total.", 200_000_000),
     // Exploration
     FIRST_DUNGEON("Premier donjon", "Vider un donjon.", 100_000),
@@ -57,14 +57,14 @@ public enum Achievement {
     HARD_TEMPLE("Temple sans pitié", "Vider les 4 donjons du Temple du Destin en mode difficile.", 700_000_000_000L),
     HARD_DESERT("Désert sans pitié", "Vider les 4 donjons du Désert de Braise en mode difficile.", 1_000_000_000_000L),
     FORTUNE("Fortune faite", "Gagner 1 milliard de pièces en Exploration, au total.", 300_000_000),
-    // Tour des épreuves
+    // Histoire (2026-11-29 : succès revus pour qu'ils restent faisables, voir les seuils dans PlayerProfile#isAchieved)
     COMET("Comète abattue", "Finir le chapitre {0} de l'Histoire.", 250_000),
     HALFWAY("Mi-chemin", "Finir le chapitre {0} de l'Histoire.", 30_000_000),
     ORIGIN("Fin de la Machine", "Finir le chapitre {0} de l'Histoire.", 1_000_000_000L),
     HARD_CHAPTER("Sans pitié", "Finir un chapitre de l'Histoire en mode difficile.", 200_000_000),
     HARD_TOWER("Histoire domptée", "Finir les {0} chapitres de l'Histoire en mode difficile.", 10_000_000_000L),
-    ENDLESS_5("Toujours plus haut", "Gagner l'étage 5 du mode sans fin.", 500_000_000),
-    ENDLESS_10("Vertige", "Gagner l'étage 10 du mode sans fin.", 5_000_000_000L),
+    ENDLESS_5("Toujours plus haut", "Gagner l'étage 2 du mode sans fin.", 500_000_000),
+    ENDLESS_10("Vertige", "Gagner l'étage 4 du mode sans fin.", 5_000_000_000L),
     // Progression
     FIRST_RANK("Premier rang", "Acheter un rang à la boutique.", 1_000_000),
     UPGRADED_CARD("Carte en or", "Fusionner une carte « + » à la Table du croupier.", 200_000_000),
@@ -102,7 +102,7 @@ public enum Achievement {
         // Les chapitres de la Tour se lisent à leur numéro du moment (la Tour est passée à 10 chapitres).
         return switch (this) {
             case COMET      -> Lang.f(description, Chapter.GENESE.getNumber());
-            case HALFWAY    -> Lang.f(description, Chapter.DERNIER_TIRAGE.getNumber());
+            case HALFWAY    -> Lang.f(description, Chapter.ECLATS_DISPERSES.getNumber());
             case ORIGIN     -> Lang.f(description, Chapter.last().getNumber());
             case HARD_TOWER -> Lang.f(description, Chapter.values().length);
             case FULL_NOTEBOOK -> Lang.f(description, Notebook.size());

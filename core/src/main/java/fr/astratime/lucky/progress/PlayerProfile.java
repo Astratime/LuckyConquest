@@ -634,7 +634,7 @@ public class PlayerProfile {
             case BONUS_GAME      -> stats.get(PlayerStats.Stat.BONUS_GAMES) >= 1;
             case SQUARE          -> stats.get(PlayerStats.Stat.SQUARES) >= 1;
             case MILLION_HIT     -> stats.get(PlayerStats.Stat.BEST_HIT) >= 1_000_000L;
-            case BILLION_HIT     -> stats.get(PlayerStats.Stat.BEST_HIT) >= 1_000_000_000L;
+            case BILLION_HIT     -> stats.get(PlayerStats.Stat.BEST_HIT) >= 10_000_000L;  // 2026-11-29 : 1 Md hors d'atteinte (coup max ~2e8)
             case HIGH_ROLLER     -> stats.get(PlayerStats.Stat.GAINS) >= 10_000_000L;
             case CHAMPION        -> stats.get(PlayerStats.Stat.WINS) >= 250;
             case CLOSE_CALL      -> stats.get(PlayerStats.Stat.CLOSE_WINS) >= 1;
@@ -644,7 +644,7 @@ public class PlayerProfile {
             case GREAT_COLLECTOR -> stats.bingoSymbolCount() >= 25;
             case BONUS_REGULAR   -> stats.get(PlayerStats.Stat.BONUS_GAMES) >= 25;
             case SQUARE_MASTER   -> stats.get(PlayerStats.Stat.SQUARES) >= 25;
-            case TEN_BILLION_HIT -> stats.get(PlayerStats.Stat.BEST_HIT) >= 10_000_000_000L;
+            case TEN_BILLION_HIT -> stats.get(PlayerStats.Stat.BEST_HIT) >= 100_000_000L; // 2026-11-29 : seulement en sans fin, Prestige 5+
             case BILLIONAIRE     -> stats.get(PlayerStats.Stat.GAINS) >= 1_000_000_000L;
             case FIRST_DUNGEON   -> !clearedDungeons.isEmpty();
             case PRAIRIE         -> placeCleared(Place.PRAIRIE);
@@ -670,12 +670,12 @@ public class PlayerProfile {
             case HARD_DESERT     -> isHardPlaceCleared(Place.DESERT);
             case FORTUNE         -> stats.get(PlayerStats.Stat.COINS) >= 1_000_000_000L;
             case COMET           -> clearedChapters.contains(Chapter.GENESE.name());
-            case HALFWAY         -> clearedChapters.contains(Chapter.DERNIER_TIRAGE.name());
+            case HALFWAY         -> clearedChapters.contains(Chapter.ECLATS_DISPERSES.name()); // chapitre 5 sur 10
             case ORIGIN          -> clearedChapters.contains(Chapter.LE_JACKPOT.name());
             case HARD_CHAPTER    -> !clearedHardChapters.isEmpty();
             case HARD_TOWER      -> Arrays.stream(Chapter.values()).allMatch(c -> clearedHardChapters.contains(c.name()));
-            case ENDLESS_5       -> endlessBest >= 5;
-            case ENDLESS_10      -> endlessBest >= 10;
+            case ENDLESS_5       -> endlessBest >= 2;  // 2026-11-29 : l'étage 5 n'est jamais gagné au simulateur (Légende P10)
+            case ENDLESS_10      -> endlessBest >= 4;
             case FIRST_RANK      -> ranks >= 1;
             case UPGRADED_CARD   -> collection.keySet().stream().anyMatch(Card::isUpgradedId);
             case GOLDSMITH       -> collection.keySet().stream().filter(Card::isUpgradedId).count() >= 5;
