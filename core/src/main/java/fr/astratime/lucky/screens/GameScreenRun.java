@@ -18,6 +18,7 @@ import fr.astratime.lucky.assets.CombatMusic;
 import fr.astratime.lucky.assets.Palette;
 import fr.astratime.lucky.progress.CombatLog;
 import fr.astratime.lucky.progress.DescentLog;
+import fr.astratime.lucky.progress.StoryLog;
 import fr.astratime.lucky.controllers.GameController;
 import fr.astratime.lucky.entities.BonusGame;
 import fr.astratime.lucky.entities.Card;
@@ -571,6 +572,7 @@ abstract class GameScreenRun extends GameScreenBase {
 
     /** Début d'un combat, au journal détaillé : le mode, l'ennemi, le rang, le deck et la machine. */
     void logCombatStart() {
+        combatHpStart = gameController.getGameState().getPlayer().getHp();
         if (!combatLogOn) return;
         PlayerProfile profile = luckyGame.getProfile();
         GameState state = gameController.getGameState();
@@ -580,8 +582,10 @@ abstract class GameScreenRun extends GameScreenBase {
             mode = "exploration lieu=" + Place.of(dungeonRun.getDungeon()).name() + " donjon=" + dungeonRun.getDungeon().name()
                 + " difficile=" + dungeonRun.isHard() + " etape=" + (run.isBossStage() ? "roi" : "soldat");
         } else if (run instanceof TowerRun tower) {
-            mode = "tour chapitre=" + tower.getChapter() + " difficile=" + tower.isHard();
-        } else mode = run.getClass().getSimpleName();
+            mode = "histoire chapitre=" + tower.getChapter() + " difficile=" + tower.isHard() + " combat=" + (run.getStage() + 1);
+        } else if (run instanceof CroupierRun) mode = "croupier";
+        else if (run instanceof EndlessRun endless) mode = "sans_fin etage=" + endless.getFloor();
+        else mode = run.getClass().getSimpleName();
         List<String> deck = new ArrayList<>();
         profile.getDeck().forEach((id, copies) -> deck.add(id + ':' + copies));
         List<String> machine = new ArrayList<>();
@@ -608,6 +612,31 @@ abstract class GameScreenRun extends GameScreenBase {
             profile.getRank() == null ? null : profile.getRank().name(), profile.getActivePrestige(), run.isBossStage(), won,
             state.getTurnNumber(), state.getPlayer().getGains(), reward, state.getEnemy().isGolden(),
             gameController.getStake().percent, profile.getDeck(), machine));
+    }
+
+    /** Combat de l'Histoire, du Croupier ou du mode sans fin terminé : une ligne au journal de l'Histoire (ni ADMIN, ni tutoriel). */
+    void logStory(boolean won) {
+        if (!combatLogOn) return;
+        String mode;
+        String chapter = null;
+        int floor = 0;
+        if (run instanceof TowerRun tower) {
+            mode = StoryLog.STORY;
+            chapter = tower.getChapter().name();
+        } else if (run instanceof CroupierRun) mode = StoryLog.CROUPIER;
+        else if (run instanceof EndlessRun endless) {
+            mode = StoryLog.ENDLESS;
+            floor = endless.getFloor();
+        } else return; // Exploration (journal des descentes) et Entraînement
+        PlayerProfile profile = luckyGame.getProfile();
+        GameState state = gameController.getGameState();
+        List<String> machine = new ArrayList<>();
+        for (Symbol symbol : profile.getMachine()) machine.add(symbol.name());
+        StoryLog.append(StoryLog.DEFAULT_FILE, new StoryLog.Entry(mode, chapter, run.isHard(), floor, run.getStage() + 1,
+            state.getEnemy().getKind().name(), run.isBossStage(), profile.getRank() == null ? null : profile.getRank().name(),
+            profile.getActivePrestige(), won, state.getTurnNumber(), state.getEnemy().getPhase(), combatHpStart,
+            state.getPlayer().getHp(), state.getPlayer().getMaxHp(), 100.0 * state.getEnemy().getHpRatio(),
+            state.getPlayer().getGains(), profile.getDeck(), machine));
     }
 
     /** @return les pièces gagnées à la fin de ce combat (voir {@link PlayerProfile#combatReward}). */
@@ -661,6 +690,7 @@ abstract class GameScreenRun extends GameScreenBase {
         long reward = combatReward(won);
         luckyGame.getProfile().addCoins(reward);
         logDescent(won, reward);
+        logStory(won);
         if (combatLogOn) {
             CombatLog.append(CombatLog.DEFAULT_FILE, String.format(java.util.Locale.ROOT,
                 "FIN victoire=%b tours=%d pv=%d/%d gains=%.0f pieces=%d", won,
