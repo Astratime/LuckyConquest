@@ -397,8 +397,9 @@ abstract class GameScreenBase extends ScreenAdapter {
         buttons       = assets.buttons;
         hudTextures   = assets.hud;
         this.gameController = createController(luckyGame.getProfile(), run);
-        // Journal détaillé des combats : ni ADMIN, ni tutoriel
-        combatLogOn = !(run instanceof TutorialRun) && !luckyGame.getProfile().isAdmin();
+        // Journal détaillé des combats : pas le tutoriel. Le mode ADMIN y écrit aussi (Astra, 2026-11-29 : c'est ainsi
+        // qu'elle teste le Croupier), ses lignes marquées admin=true.
+        combatLogOn = !(run instanceof TutorialRun);
         if (combatLogOn) gameController.setCombatLog(line -> CombatLog.append(CombatLog.DEFAULT_FILE, line));
         startRun(luckyGame.getProfile());
         // Le SpriteBatch est partagé avec LuckyGame et ne doit PAS être disposé ici.

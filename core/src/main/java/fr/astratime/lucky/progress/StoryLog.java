@@ -19,7 +19,8 @@ import java.util.Map;
  * descentes} de l'Exploration. Il reste sur l'ordinateur : rien n'est envoyé. Le simulateur le relit
  * ({@code ./gradlew :core:simulate -Phistoire=<fichier>}) pour rejouer les mêmes combats avec le même équipement.
  *
- * <p>Le mode ADMIN et le tutoriel n'y écrivent rien. N'échoue jamais : si le disque refuse, la ligne est perdue.
+ * <p>Le tutoriel n'y écrit rien. Le mode ADMIN y écrit (Astra, 2026-11-29 : elle teste le Croupier ainsi), avec
+ * {@code admin} à {@code true}. N'échoue jamais : si le disque refuse, la ligne est perdue.
  */
 public final class StoryLog {
 
@@ -34,7 +35,7 @@ public final class StoryLog {
      * séparés par {@code |}. {@code enemy_hp} : PV restants de l'ennemi en % de ses PV max (0 s'il est battu).
      */
     public static final String HEADER = "date;mode;chapter;hard;floor;stage;enemy;boss;rank;prestige;won;turns;phase;"
-        + "hp_start;hp;max_hp;enemy_hp;gains;deck;machine";
+        + "hp_start;hp;max_hp;enemy_hp;gains;deck;machine;admin";
 
     private StoryLog() {}
 
@@ -57,10 +58,12 @@ public final class StoryLog {
      * @param gains    gains à la fin du combat
      * @param deck     le deck joué (id, exemplaires)
      * @param machine  ses rouleaux (noms de l'énumération des symboles)
+     * @param admin    combat joué en mode ADMIN
      */
     public record Entry(String mode, String chapter, boolean hard, int floor, int stage, String enemy, boolean boss,
                         String rank, int prestige, boolean won, int turns, int phase, int hpStart, int hp, int maxHp,
-                        double enemyHp, double gains, Map<String, Integer> deck, List<String> machine) {
+                        double enemyHp, double gains, Map<String, Integer> deck, List<String> machine,
+                        boolean admin) {
 
         /** @return la ligne du journal. */
         String line(LocalDateTime when) {
@@ -71,7 +74,7 @@ public final class StoryLog {
                 String.valueOf(boss), rank == null ? "" : rank, String.valueOf(prestige), String.valueOf(won),
                 String.valueOf(turns), String.valueOf(phase), String.valueOf(hpStart), String.valueOf(hp),
                 String.valueOf(maxHp), String.format(Locale.ROOT, "%.1f", enemyHp), String.format(Locale.ROOT, "%.0f", gains),
-                String.join("|", cards), String.join("|", machine));
+                String.join("|", cards), String.join("|", machine), String.valueOf(admin));
         }
     }
 
