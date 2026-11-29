@@ -264,6 +264,7 @@ public final class BalanceSimulator {
             : List.of(args).contains("--profiles") ? simulator.profilesReport()
             : List.of(args).contains("--progress") ? simulator.progressReport()
             : List.of(args).contains("--journey") ? simulator.journeyReport()
+            : System.getProperty("lucky.histoire") != null ? simulator.storyReport(Paths.get(System.getProperty("lucky.histoire")))
             : System.getProperty("lucky.journal") != null ? simulator.journalReport(Paths.get(System.getProperty("lucky.journal")))
             : simulator.report();
         System.out.println(report);
@@ -1199,14 +1200,45 @@ public final class BalanceSimulator {
         for (Card card : CardLoader.loadStarterDeck(reader)) starter.add(Card.baseId(card.getId()));
         RankProfiles profiles = new RankProfiles(boutique, starter, CardLoader.loadStartingCollection(reader), cards);
         Map<String, Gear> g = new LinkedHashMap<>();
+        Gear custom = customGear();
+        if (custom != null) {
+            g.put(custom.name(), custom);
+            return g;
+        }
         String only = System.getProperty("lucky.onlyGear");
         for (Map.Entry<String, Map<String, Integer>> target : profileTargets().entrySet()) {
             RankProfiles.Profile profile = profiles.of(Rank.LEGENDE, target.getValue());
-            Gear moyen = new Gear("Moyen " + target.getKey(), profile.deck(), profile.reels(), true, false, true, profile.plus());
-            Gear expert = new Gear("Expert " + target.getKey(), target.getValue(), profile.reels(), true, true, true);
+            // -Preels sans -Pdeck : chaque profil prend cette machine (ex : la machine de fin de jeu d'un vrai joueur)
+            List<Symbol> reels = reelsProperty() != null ? reelsProperty() : profile.reels();
+            Gear moyen = new Gear("Moyen " + target.getKey(), profile.deck(), reels, true, false, true, profile.plus());
+            Gear expert = new Gear("Expert " + target.getKey(), target.getValue(), reels, true, true, true);
             for (Gear x : List.of(moyen, expert)) if (only == null || List.of(only.split(",")).contains(x.name())) g.put(x.name(), x);
         }
         return g;
+    }
+
+    /**
+     * Équipement donné à la main (2026-11-29, pour rejouer celui d'un vrai joueur) : {@code -Pdeck=1_coeur,13_coeur,...}
+     * (ids des cartes, toutes en « + » sauf {@code -Pplus=false}) et {@code -Preels=FLAME,GONG,...} (noms des symboles).
+     * Le robot le joue en joueur malin. {@code null} sans {@code -Pdeck}.
+     */
+    static Gear customGear() {
+        String deckIds = System.getProperty("lucky.deck");
+        if (deckIds == null || deckIds.isBlank()) return null;
+        Map<String, Integer> deck = new LinkedHashMap<>();
+        for (String id : deckIds.split(",")) if (!id.isBlank()) deck.merge(id.trim(), 1, Integer::sum);
+        List<Symbol> reels = reelsProperty() != null ? reelsProperty() : Symbol.classicReels();
+        boolean plus = !"false".equals(System.getProperty("lucky.plus"));
+        return new Gear("Joueur", deck, reels, true, plus, true);
+    }
+
+    /** @return la machine de {@code -Preels=FLAME,GONG,...} (noms des symboles), ou {@code null} sans {@code -Preels}. */
+    static List<Symbol> reelsProperty() {
+        String reelNames = System.getProperty("lucky.reels");
+        if (reelNames == null || reelNames.isBlank()) return null;
+        List<Symbol> reels = new ArrayList<>();
+        for (String name : reelNames.split(",")) if (!name.isBlank()) reels.add(Symbol.valueOf(name.trim()));
+        return reels;
     }
 
     /** Part de chapitres de l'Histoire difficile gagnés (ou de combats contre le Croupier si {@code croupier}) par un Légende au Prestige {@code prestige}. */
@@ -1216,10 +1248,20 @@ public final class BalanceSimulator {
         game.setHardMode(true);
         game.setPlaceRule(fr.astratime.lucky.entities.exploration.PlaceRule.NONE);
         game.setBonusGameChance(fr.astratime.lucky.entities.BonusGame.TOWER_TRIGGER_CHANCE);
+        // -PcombatLog=<fichier> : journal détaillé des combats du robot, comme celui du jeu (un fichier par cas)
+        String logPath = System.getProperty("lucky.combatLog");
+        java.nio.file.Path file = null;
+        if (logPath != null) {
+            file = java.nio.file.Path.of(logPath + "_" + gear.name().replace(' ', '_') + "_P" + prestige
+                + (croupier ? "_croupier" : "_ch" + chapter.getNumber()) + ".log");
+            java.nio.file.Path logFile = file;
+            game.setCombatLog(line -> fr.astratime.lucky.progress.CombatLog.append(logFile, line));
+        }
         int wins = 0;
         int[] turns = {0};
         for (int run = 0; run < runs; run++) {
             game.getPot().take();
+            if (file != null) fr.astratime.lucky.progress.CombatLog.append(file, "COMBAT partie=" + run);
             if (croupier) {
                 game.restart(EnemyKind.GRAND_CROUPIER);
                 if (fight(game, random, gear, turns, true)) wins++;
@@ -1336,6 +1378,127 @@ public final class BalanceSimulator {
         } catch (IOException e) {
             throw new UncheckedIOException(e);
         }
+        return out.toString();
+    }
+
+    // -------------------------------------------------------------------------
+    // Journal de l'Histoire : ./gradlew :core:simulate -Phistoire=<fichier> (-PrpRuns=100)
+    // -------------------------------------------------------------------------
+
+    /** Un combat du journal de l'Histoire ({@link fr.astratime.lucky.progress.StoryLog}). */
+    record LoggedStoryFight(String group, String mode, String chapter, boolean hard, int floor, EnemyKind enemy, boolean boss,
+                            Rank rank, int prestige, boolean won, int turns, int hpStart, int maxHp,
+                            Map<String, Integer> deck, List<Symbol> machine) {
+
+        /** @return la difficulté de ce combat (mode sans fin : celle de son étage). */
+        fr.astratime.lucky.entities.enemy.Difficulty difficulty() {
+            return floor > 0 ? fr.astratime.lucky.entities.enemy.Difficulty.endless(floor)
+                : fr.astratime.lucky.entities.enemy.Difficulty.of(hard);
+        }
+    }
+
+    /** @return les combats du journal de l'Histoire {@code file}, dans l'ordre. */
+    static List<LoggedStoryFight> readStoryLog(Path file) throws IOException {
+        List<LoggedStoryFight> fights = new ArrayList<>();
+        for (String line : Files.readAllLines(file, StandardCharsets.UTF_8)) {
+            if (line.isBlank() || line.startsWith("date;")) continue;
+            String[] f = line.split(";", -1);
+            if (f.length < 20) continue;
+            Map<String, Integer> deck = new LinkedHashMap<>();
+            for (String card : f[18].split("\\|")) {
+                if (card.isEmpty()) continue;
+                int colon = card.lastIndexOf(':');
+                deck.put(card.substring(0, colon), Integer.parseInt(card.substring(colon + 1)));
+            }
+            List<Symbol> machine = new ArrayList<>();
+            for (String symbol : f[19].split("\\|")) if (!symbol.isEmpty()) machine.add(Symbol.valueOf(symbol));
+            Rank rank = f[8].isEmpty() ? null : Rank.valueOf(f[8]);
+            String group = String.join(";", f[1], f[2], f[3], f[4], f[6], f[8], f[9], f[18], f[19]);
+            fights.add(new LoggedStoryFight(group, f[1], f[2], Boolean.parseBoolean(f[3]), Integer.parseInt(f[4]),
+                EnemyKind.valueOf(f[6]), Boolean.parseBoolean(f[7]), rank, Integer.parseInt(f[9]), Boolean.parseBoolean(f[10]),
+                Integer.parseInt(f[11]), Integer.parseInt(f[13]), Integer.parseInt(f[15]), deck, machine));
+        }
+        return fights;
+    }
+
+    /**
+     * Rejoue {@code runs} fois un combat du journal de l'Histoire : même ennemi, même difficulté, même rang, même
+     * Prestige, même deck, même machine, et les mêmes PV au départ (part des PV max). Le joueur malin joue.
+     *
+     * @return la part de victoires ; {@code turnsOut[0]} : tours par combat
+     */
+    double storyFightWinRate(LoggedStoryFight logged, Gear gear, int runs, long seed, double[] turnsOut) {
+        Random random = new Random(seed);
+        GameController game = controller(logged.rank() == null && logged.prestige() == 0 ? RankBonus.NONE
+            : Rank.bonusAt(logged.rank(), logged.prestige()), gear);
+        game.setDifficulty(logged.difficulty());
+        game.setPlaceRule(fr.astratime.lucky.entities.exploration.PlaceRule.NONE);
+        game.setBonusGameChance(fr.astratime.lucky.entities.BonusGame.TOWER_TRIGGER_CHANCE);
+        int wins = 0;
+        int[] turns = {0};
+        double hpShare = logged.maxHp() <= 0 ? 1 : Math.min(1, logged.hpStart() / (double) logged.maxHp());
+        for (int run = 0; run < runs; run++) {
+            game.getPot().take();
+            game.restart(logged.enemy());
+            Player player = game.getGameState().getPlayer();
+            int missing = (int) Math.round(player.getMaxHp() * (1 - hpShare));
+            if (missing > 0) player.takeDamage(Math.min(missing, player.getMaxHp() - 1), 0);
+            if (fight(game, random, gear, turns, logged.boss())) wins++;
+        }
+        turnsOut[0] = turns[0] / (double) runs;
+        return wins / (double) runs;
+    }
+
+    /**
+     * Compare le vrai joueur du journal de l'Histoire au joueur malin : pour chaque équipement et chaque ennemi du journal,
+     * le joueur malin rejoue {@code -PrpRuns} fois ce combat avec exactement ce deck (en « + » comme dans le journal) et
+     * cette machine. Victoires et tours, réels et simulés.
+     */
+    String storyReport(Path file) throws IOException {
+        int runs = Integer.getInteger("lucky.rpRuns", 100);
+        List<LoggedStoryFight> fights = readStoryLog(file);
+        Map<String, List<LoggedStoryFight>> byCase = new LinkedHashMap<>();
+        for (LoggedStoryFight f : fights) byCase.computeIfAbsent(f.group() + ';' + f.enemy(), k -> new ArrayList<>()).add(f);
+        Map<String, Gear> gears = new LinkedHashMap<>();
+        for (List<LoggedStoryFight> list : byCase.values()) {
+            LoggedStoryFight first = list.get(0);
+            gears.computeIfAbsent(first.deck() + ";" + first.machine(), g -> {
+                // le journal donne les ids exacts (« + » compris) : pas de version « + » ajoutée
+                return new Gear("Journal " + (gears.size() + 1), first.deck(), first.machine(), true, false, true);
+            });
+        }
+        Map<String, double[]> simulated = new ConcurrentHashMap<>();
+        List<Runnable> jobs = new ArrayList<>();
+        for (Map.Entry<String, List<LoggedStoryFight>> c : byCase.entrySet()) {
+            LoggedStoryFight first = c.getValue().get(0);
+            Gear gear = gears.get(first.deck() + ";" + first.machine());
+            jobs.add(() -> {
+                double[] t = {0};
+                double r = storyFightWinRate(first, gear, runs, SEED, t);
+                simulated.put(c.getKey(), new double[] {r, t[0]});
+            });
+        }
+        runJobs(jobs);
+        StringBuilder out = new StringBuilder(String.format(Locale.ROOT,
+            "# Journal de l'Histoire comparé au joueur malin%n%n%d combats lus dans %s ; %d combats simulés par ligne.%n%n",
+            fights.size(), file.getFileName(), runs));
+        out.append("| Équipement | Mode | Chapitre / étage | Ennemi | Rang | Prestige | Combats réels | Victoires réelles | Victoires simulées | Tours réels | Tours simulés |\n");
+        out.append("| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |\n");
+        for (Map.Entry<String, List<LoggedStoryFight>> c : byCase.entrySet()) {
+            List<LoggedStoryFight> list = c.getValue();
+            LoggedStoryFight first = list.get(0);
+            double[] sim = simulated.get(c.getKey());
+            long wins = list.stream().filter(LoggedStoryFight::won).count();
+            double turns = list.stream().mapToInt(LoggedStoryFight::turns).average().orElse(0);
+            String where = first.floor() > 0 ? "étage " + first.floor() : first.chapter().isEmpty() ? "-" : first.chapter();
+            out.append(String.format(Locale.ROOT, "| %s | %s%s | %s | %s | %s | %d | %d | %.0f %% | %.0f %% | %.1f | %.1f |%n",
+                gears.get(first.deck() + ";" + first.machine()).name(), first.mode(), first.hard() ? " difficile" : "", where,
+                first.enemy().name(), title(first.rank()), first.prestige(), list.size(), 100.0 * wins / list.size(),
+                100 * sim[0], turns, sim[1]));
+        }
+        out.append("\n## Équipements\n\n");
+        gears.forEach((key, gear) -> out.append("- ").append(gear.name()).append(" : deck ").append(gear.deck().keySet())
+            .append(", machine ").append(gear.reels()).append('\n'));
         return out.toString();
     }
 
