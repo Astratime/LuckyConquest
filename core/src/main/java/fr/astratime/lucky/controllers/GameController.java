@@ -1234,9 +1234,29 @@ public class GameController {
             jackpot == null ? "-" : jackpot.name(),
             result.getBonusGame() == null ? "-" : String.format(java.util.Locale.ROOT, "%.0f", result.getBonusGame().getTotal()),
             Math.max(0, enemyHpBefore - enemy.getHp()), player.getGains() - gainsBefore));
-        log(String.format(java.util.Locale.ROOT, "ENNEMI pv_perdus=%d pv=%d/%d ennemi=%d/%d gains=%.0f",
+        // son tour : ses symboles, ses cartes, et ce que ton bouclier a arrêté (Minuit : ses deux tours ensemble)
+        List<String> enemySymbols = new ArrayList<>();
+        List<String> enemyCards = new ArrayList<>();
+        long hits = 0, blocked = 0;
+        for (fr.astratime.lucky.entities.enemy.EnemyTurnResult turn : java.util.Arrays.asList(result.getEnemyTurn(),
+                result.getMidnightTurn())) {
+            if (turn == null) continue;
+            for (fr.astratime.lucky.entities.enemy.EnemySymbol symbol : turn.symbols()) {
+                enemySymbols.add(symbol == null ? "-" : symbol.name());
+            }
+            for (Card card : turn.played()) enemyCards.add(card.getId());
+            for (fr.astratime.lucky.entities.events.Event event : turn.events()) {
+                if (event instanceof fr.astratime.lucky.entities.events.PlayerDamagedEvent damaged) {
+                    hits += damaged.damage;
+                    blocked += damaged.blocked;
+                }
+            }
+        }
+        log(String.format(java.util.Locale.ROOT,
+            "ENNEMI pv_perdus=%d pv=%d/%d ennemi=%d/%d gains=%.0f symboles=%s cartes=%s coups=%d bloques=%d phase=%d",
             Math.max(0, playerHpBefore - player.getHp()), player.getHp(), player.getMaxHp(), enemy.getHp(),
-            enemy.getMaxHp(), player.getGains()));
+            enemy.getMaxHp(), player.getGains(), enemySymbols.isEmpty() ? "-" : String.join(",", enemySymbols),
+            enemyCards.isEmpty() ? "-" : String.join(",", enemyCards), hits, blocked, enemy.getPhase()));
     }
 
     // -------------------------------------------------------------------------

@@ -375,6 +375,8 @@ abstract class GameScreenBase extends ScreenAdapter {
     final Random goldenRandom = new Random();
     /** {@code true} si ce combat écrit le journal détaillé (ni ADMIN, ni tutoriel). */
     boolean combatLogOn;
+    /** PV du joueur au début du combat en cours (journal de l'Histoire). */
+    int combatHpStart;
 
 
     GameScreenBase(LuckyGame luckyGame, CombatRun run, EnemyKind trainingEnemy) {
