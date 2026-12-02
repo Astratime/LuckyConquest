@@ -87,6 +87,7 @@ import fr.astratime.lucky.progress.PlayerProfile;
 import fr.astratime.lucky.progress.PlayerStats;
 import fr.astratime.lucky.popups.EffectPopup;
 import fr.astratime.lucky.popups.PopupScale;
+import fr.astratime.lucky.input.KeyboardNavigation;
 import fr.astratime.lucky.views.ChestOverlay;
 import fr.astratime.lucky.views.CardImage;
 import fr.astratime.lucky.views.CombatHud;
@@ -1188,7 +1189,8 @@ public class GameScreen extends GameScreenRun {
     /**
      * Installe le processeur d'entrée de l'écran : le Stage (clics, survols)
      * en priorité, puis les raccourcis clavier : Espace ou F lance la machine si
-     * possible, M change la Mise, 1 à 9 jouent la carte à cette place de la main,
+     * possible, M change la Mise, 1 à 8 jouent la carte posée sur cet emplacement numéroté
+     * (Maj + 1 à 8 : sa fiche),
      * B ouvre l'échoppe, J ouvre ou replie le journal du combat (à la manette : Y lance,
      * LB la Mise, RB l'échoppe) ; Échap ferme la fenêtre ouverte (carte, échoppe, pile, journal) ou, s'il
      * n'y en a pas, ouvre le menu pause. La pioche est automatique au début de
@@ -1203,7 +1205,7 @@ public class GameScreen extends GameScreenRun {
                     cardDetail.hide();
                     return true;
                 }
-                if (cardDetail.isShown()) return true;
+                if (cardDetail.isShown()) return !KeyboardNavigation.isNavigationKey(keycode);
                 if (keycode == Input.Keys.ESCAPE && shopOverlay.isShown()) {
                     shopOverlay.hide();
                     return true;
@@ -1233,11 +1235,13 @@ public class GameScreen extends GameScreenRun {
                 if (choiceOverlay.isShown() || shopOverlay.isShown() || pickOverlay.isShown() || chestOverlay.isShown()
                     || bingoAnimation.isPlaying()
                     || rainbowAnimation.isPlaying()) {
-                    return true; // un choix ou une animation de carte est en cours
+                    // un choix ou une animation de carte est en cours : seules les touches de
+                    // déplacement passent (le cadre du clavier va de bouton en bouton du choix)
+                    return !KeyboardNavigation.isNavigationKey(keycode);
                 }
-                if ((keycode == Input.Keys.F || keycode == Input.Keys.SPACE || keycode == Input.Keys.BUTTON_Y)
-                    && !spinControls.isDisabled()) {
-                    onSpin();
+                if (keycode == Input.Keys.F || keycode == Input.Keys.SPACE || keycode == Input.Keys.BUTTON_Y) {
+                    // gardée même quand on ne peut pas lancer : Espace ne doit pas cliquer l'élément encadré
+                    if (!spinControls.isDisabled()) onSpin();
                     return true;
                 }
                 // M : la touche M d'un clavier AZERTY arrive comme le point-virgule (place QWERTY)
@@ -1247,6 +1251,7 @@ public class GameScreen extends GameScreenRun {
                 }
                 if (guide != null && guide.isActive()) return false; // le Croupier guide : cartes et échoppe à la souris
                 int card = cardKey(keycode);
+                if (card >= 0 && KeyboardNavigation.shiftHeld()) return hand.inspectAt(card); // Maj + 1 à 8 : fiche de la carte
                 if (card >= 0 && !spinControls.isDisabled()) return hand.playAt(card);
                 if (keycode == Input.Keys.B || keycode == Input.Keys.BUTTON_R1) {
                     openShop();
