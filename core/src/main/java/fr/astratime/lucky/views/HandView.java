@@ -514,6 +514,50 @@ public class HandView {
         return true;
     }
 
+    /** Ordre de tri de la main (2026-12-02) : par enseigne puis valeur, ou par valeur puis enseigne. */
+    public enum HandSort { SUIT, RANK }
+
+    /**
+     * Range la main : les cartes gardent les emplacements occupés, mais y sont reposées dans
+     * l'ordre {@code by}, de gauche à droite (l'As après le Roi). Les cartes sans enseigne ou sans rang vont à droite.
+     *
+     * @return {@code false} si la main est bloquée ou déjà dans cet ordre
+     */
+    public boolean sort(HandSort by) {
+        if (locked || group.getTouchable() == Touchable.disabled || images.size() < 2) return false;
+        List<Image> inHand = new ArrayList<>();
+        List<Integer> slots = new ArrayList<>();
+        for (Image image : images) {
+            if (!(image instanceof CardImage) || !image.isVisible() || !slotOf.containsKey(image)) return false;
+            inHand.add(image);
+            slots.add(slotOf.get(image));
+        }
+        slots.sort(null);
+        List<Image> sorted = new ArrayList<>(inHand);
+        sorted.sort((a, b) -> handOrder(by).compare(cardOf.get(a), cardOf.get(b)));
+        boolean changed = false;
+        for (int i = 0; i < sorted.size(); i++) {
+            Integer before = slotOf.put(sorted.get(i), slots.get(i));
+            changed |= !slots.get(i).equals(before);
+        }
+        if (!changed) return false;
+        images.sort(java.util.Comparator.comparingInt(image -> slotOf.getOrDefault(image, Player.MAX_HAND_SIZE)));
+        tooltip.hide();
+        layout(true);
+        return true;
+    }
+
+    /** @return l'ordre des cartes pour {@link #sort(HandSort)}. */
+    static java.util.Comparator<Card> handOrder(HandSort by) {
+        java.util.Comparator<Card> suit = java.util.Comparator.comparing(Card::getSuit,
+            java.util.Comparator.nullsLast(java.util.Comparator.naturalOrder()));
+        // l'As (rang 1) se range après le Roi ; une carte sans rang va tout à droite
+        java.util.Comparator<Card> rank = java.util.Comparator.comparingInt(
+            card -> card.getRank() == 1 ? 14 : card.getRank() > 0 ? card.getRank() : Integer.MAX_VALUE);
+        java.util.Comparator<Card> first = by == HandSort.SUIT ? suit.thenComparing(rank) : rank.thenComparing(suit);
+        return first.thenComparing(Card::getName);
+    }
+
     /** @return l'image de la carte posée sur l'emplacement {@code slot}, ou {@code null} */
     private CardImage imageAt(int slot) {
         for (Image image : images) {

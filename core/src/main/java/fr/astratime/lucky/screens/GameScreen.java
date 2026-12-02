@@ -1253,6 +1253,10 @@ public class GameScreen extends GameScreenRun {
                 int card = cardKey(keycode);
                 if (card >= 0 && KeyboardNavigation.shiftHeld()) return hand.inspectAt(card); // Maj + 1 à 8 : fiche de la carte
                 if (card >= 0 && !spinControls.isDisabled()) return hand.playAt(card);
+                if (keycode == Input.Keys.T) { // T : trier la main (même place en AZERTY et QWERTY)
+                    sortHand();
+                    return true;
+                }
                 if (keycode == Input.Keys.B || keycode == Input.Keys.BUTTON_R1) {
                     openShop();
                     return true;
