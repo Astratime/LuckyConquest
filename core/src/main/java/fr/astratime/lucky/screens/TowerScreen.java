@@ -149,15 +149,8 @@ public class TowerScreen extends CasinoMenuScreen {
                 new TextureRegion(chipTexture), ROW_WIDTH, rowHeight);
             row.addListener(new ClickListener() {
                 @Override
-                public void enter(InputEvent event, float x, float y, int pointer, Actor fromActor) {
-                    super.enter(event, x, y, pointer, fromActor);
-                    if (pointer == -1) select(index, true);
-                }
-
-                @Override
                 public void clicked(InputEvent event, float x, float y) {
-                    select(index, false);
-                    launch();
+                    clickRow(index);
                 }
             });
             rows.add(row);
@@ -168,15 +161,8 @@ public class TowerScreen extends CasinoMenuScreen {
                 new TextureRegion(chipTexture), ROW_WIDTH, rowHeight);
             row.addListener(new ClickListener() {
                 @Override
-                public void enter(InputEvent event, float x, float y, int pointer, Actor fromActor) {
-                    super.enter(event, x, y, pointer, fromActor);
-                    if (pointer == -1) select(ENDLESS_ROW, true);
-                }
-
-                @Override
                 public void clicked(InputEvent event, float x, float y) {
-                    select(ENDLESS_ROW, false);
-                    launch();
+                    clickRow(ENDLESS_ROW);
                 }
             });
             rows.add(row);
@@ -187,15 +173,8 @@ public class TowerScreen extends CasinoMenuScreen {
                 new TextureRegion(chipTexture), ROW_WIDTH, rowHeight);
             row.addListener(new ClickListener() {
                 @Override
-                public void enter(InputEvent event, float x, float y, int pointer, Actor fromActor) {
-                    super.enter(event, x, y, pointer, fromActor);
-                    if (pointer == -1) select(CROUPIER_ROW, true);
-                }
-
-                @Override
                 public void clicked(InputEvent event, float x, float y) {
-                    select(CROUPIER_ROW, false);
-                    launch();
+                    clickRow(CROUPIER_ROW);
                 }
             });
             rows.add(row);
@@ -251,6 +230,15 @@ public class TowerScreen extends CasinoMenuScreen {
     // -------------------------------------------------------------------------
     // Sélection et lancement
     // -------------------------------------------------------------------------
+
+    /**
+     * Clic sur une ligne : le premier clic la sélectionne (le survol de la souris ne change plus rien),
+     * un clic sur la ligne déjà sélectionnée lance le chapitre.
+     */
+    private void clickRow(int index) {
+        if (index == selected) launch();
+        else select(index, true);
+    }
 
     /** Sélectionne le chapitre {@code index} et montre son titre, son illustration et son récit. */
     private void select(int index, boolean sound) {
