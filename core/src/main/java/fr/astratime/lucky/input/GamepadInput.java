@@ -238,7 +238,7 @@ public final class GamepadInput implements Disposable {
         return null;
     }
 
-    /** Manette désactivée : rien ne reste « appuyé ». */
+    /** Manette désactivée : rien ne reste « appuyé » (le cadre reste : le clavier s'en sert aussi). */
     private void release() {
         InputProcessor input = Gdx.input.getInputProcessor();
         if (input != null && leftPressed)  input.touchUp(px(), py(), 0, Input.Buttons.LEFT);
@@ -247,7 +247,6 @@ public final class GamepadInput implements Disposable {
         java.util.Arrays.fill(down, false);
         java.util.Arrays.fill(was, false);
         held = null;
-        focus = null;
     }
 
     // -------------------------------------------------------------------------
@@ -290,33 +289,105 @@ public final class GamepadInput implements Disposable {
             placePointer(input, pointerX + direction.dx * DRAG_STEP, pointerY - direction.dy * DRAG_STEP);
             return;
         }
-        if (stage != null) {
-            List<Actor> actors = new ArrayList<>();
-            collect(stage.getRoot(), stage, actors);
-            List<Rectangle> rects = new ArrayList<>(actors.size());
-            for (Actor actor : actors) rects.add(bounds(actor));
-            Rectangle from;
-            if (focus != null) {
-                from = bounds(focus);
-            } else {
-                Vector2 p = stage.screenToStageCoordinates(new Vector2(pointerX, pointerY));
-                from = new Rectangle(p.x - 1f, p.y - 1f, 2f, 2f);
-            }
-            int index = FocusNavigation.pick(from, rects, direction);
-            if (index < 0 && focus == null) { // premier appui, pointeur loin de tout : l'élément le plus proche
-                index = FocusNavigation.nearest(from.x, from.y, rects);
-            }
-            if (index >= 0) {
-                focusOn(input, stage, actors.get(index));
-                return;
-            }
-        }
+        if (stage != null && focusToward(input, stage, direction)) return;
         key(input, switch (direction) {
             case UP -> Input.Keys.UP;
             case DOWN -> Input.Keys.DOWN;
             case LEFT -> Input.Keys.LEFT;
             case RIGHT -> Input.Keys.RIGHT;
         });
+    }
+
+    /** @return {@code true} si un élément a été trouvé dans cette direction (le cadre y est passé) */
+    private boolean focusToward(InputProcessor input, Stage stage, Direction direction) {
+        List<Actor> actors = new ArrayList<>();
+        collect(stage.getRoot(), stage, actors);
+        List<Rectangle> rects = new ArrayList<>(actors.size());
+        for (Actor actor : actors) rects.add(bounds(actor));
+        Rectangle from;
+        if (focus != null) {
+            from = bounds(focus);
+        } else {
+            Vector2 p = stage.screenToStageCoordinates(new Vector2(pointerX, pointerY));
+            from = new Rectangle(p.x - 1f, p.y - 1f, 2f, 2f);
+        }
+        int index = FocusNavigation.pick(from, rects, direction);
+        if (index < 0 && focus == null) { // premier appui, pointeur loin de tout : l'élément le plus proche
+            index = FocusNavigation.nearest(from.x, from.y, rects);
+        }
+        if (index < 0) return false;
+        focusOn(input, stage, actors.get(index));
+        return true;
+    }
+
+    // -------------------------------------------------------------------------
+    // Clavier (voir KeyboardNavigation) : le même cadre doré, les mêmes éléments
+    // -------------------------------------------------------------------------
+
+    /** Prépare une action du clavier : le pointeur repart de la souris si elle a bougé, le cadre disparu est oublié. */
+    private Stage keyboardStage(InputProcessor input) {
+        syncWithMouse();
+        Stage stage = findStage(input);
+        if (focus != null && (stage == null || focus.getStage() != stage || !visibleChain(focus))) focus = null;
+        return stage;
+    }
+
+    /**
+     * Flèche du clavier que l'écran n'a pas prise : le cadre passe à l'élément cliquable le plus
+     * proche dans cette direction.
+     *
+     * @param input le processeur de l'écran (les survols passent par lui)
+     * @return {@code false} s'il n'y a rien dans cette direction
+     */
+    public boolean keyboardMove(InputProcessor input, Direction direction) {
+        Stage stage = keyboardStage(input);
+        return stage != null && focusToward(input, stage, direction);
+    }
+
+    /**
+     * Tab (ou Maj + Tab) que l'écran n'a pas pris : le cadre passe à l'élément suivant (ou
+     * précédent) dans l'ordre de lecture, en boucle.
+     *
+     * @return {@code false} s'il n'y a aucun élément cliquable
+     */
+    public boolean keyboardTab(InputProcessor input, boolean forward) {
+        Stage stage = keyboardStage(input);
+        if (stage == null) return false;
+        List<Actor> actors = new ArrayList<>();
+        collect(stage.getRoot(), stage, actors);
+        List<Rectangle> rects = new ArrayList<>(actors.size());
+        for (Actor actor : actors) rects.add(bounds(actor));
+        int index = FocusNavigation.next(focus == null ? -1 : actors.indexOf(focus), rects, forward);
+        if (index < 0) return false;
+        focusOn(input, stage, actors.get(index));
+        return true;
+    }
+
+    /** @return {@code true} si un élément est encadré et qu'un clic en son centre l'atteindrait (rien ne le couvre) */
+    public boolean hasKeyboardFocus(InputProcessor input) {
+        Stage stage = keyboardStage(input);
+        return stage != null && focus != null && reachable(focus, stage);
+    }
+
+    /** L'écran a déplacé sa propre sélection : le cadre s'efface (le pointeur reste où il est). */
+    public void forgetFocus() {
+        focus = null;
+    }
+
+    /**
+     * Entrée (ou Espace) que l'écran n'a pas prise : un clic sur l'élément encadré ; Maj + Entrée
+     * ou la touche Menu : un clic droit (fiche d'une carte…).
+     *
+     * @return {@code false} si aucun élément n'est encadré
+     */
+    public boolean keyboardClick(InputProcessor input, int button) {
+        Stage stage = keyboardStage(input);
+        if (stage == null || focus == null) return false;
+        Actor clicked = focus;
+        focusOn(input, stage, clicked); // le pointeur revient au centre (une infobulle a pu le déplacer)
+        input.touchDown(px(), py(), 0, button);
+        input.touchUp(px(), py(), 0, button);
+        return true;
     }
 
     /** Pose le pointeur au centre de {@code actor} (en faisant défiler sa liste si besoin) et l'encadre. */
