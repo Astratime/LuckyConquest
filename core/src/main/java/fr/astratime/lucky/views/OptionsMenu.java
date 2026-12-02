@@ -333,7 +333,7 @@ public class OptionsMenu implements Disposable {
         return List.of(
             new Entry(() -> Lang.f("Affichage : {0}", display.getScreenMode().getLabel()), toggleScreenMode,
                 direction -> toggleScreenMode.run()),
-            new Entry(() -> visual.getAnimationSpeed().label(), () -> visual.stepAnimationSpeed(1),
+            new Entry(() -> visual.getAnimationSpeed().label() + Lang.t(" (Maj : x3)"), () -> visual.stepAnimationSpeed(1),
                 visual::stepAnimationSpeed),
             new Entry(() -> visual.isColoredCards() ? Lang.t("Cartes colorées : oui") : Lang.t("Cartes colorées : non"),
                 toggleColors, direction -> toggleColors.run()),
