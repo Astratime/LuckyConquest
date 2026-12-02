@@ -954,6 +954,9 @@ abstract class GameScreenBase extends ScreenAdapter {
     abstract void refreshStageLabel();
     abstract void showCardDetail(Card card);
     abstract void showPauseMenu();
+
+    /** La fenêtre du jeu est quittée (réduite, ou une autre fenêtre est active) : le combat se met en pause. */
+    public void pauseForLostFocus() { showPauseMenu(); }
     abstract SpinEconomy.Debt shownDebt();
     abstract void skipTutorial();
     abstract void startPlayerTurn();
