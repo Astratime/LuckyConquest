@@ -1,0 +1,38 @@
+[
+  {
+    "id": "air_des_cimes",
+    "name": "Air des cimes",
+    "assetPath": "cards/special/air_des_cimes.png",
+    "effects": [ { "type": "DRILL", "piercePercent": 50, "attackPercent": 100 } ]
+  },
+  {
+    "id": "second_souffle",
+    "name": "Second souffle",
+    "assetPath": "cards/special/second_souffle.png",
+    "effects": [ { "type": "TRANSFUSION", "percent": 30 }, { "type": "INSURANCE", "percent": 10 } ]
+  },
+  {
+    "id": "main_du_destin",
+    "name": "Main du destin",
+    "assetPath": "cards/special/main_du_destin.png",
+    "effects": [ { "type": "EXTRA_PLAYS", "plays": 6, "turns": 2 }, { "type": "EXTRA_DRAW", "extraCards": 2 } ]
+  },
+  {
+    "id": "mirage_absolu",
+    "name": "Mirage absolu",
+    "assetPath": "cards/special/mirage_absolu.png",
+    "effects": [ { "type": "MIRAGE", "factor": 3 } ]
+  },
+  {
+    "id": "dernier_mot",
+    "name": "Dernier mot",
+    "assetPath": "cards/special/dernier_mot.png",
+    "effects": [ { "type": "HELMET" }, { "type": "TRANSFUSION", "percent": 20 } ]
+  },
+  {
+    "id": "echo_eternel",
+    "name": "Écho éternel",
+    "assetPath": "cards/special/echo_eternel.png",
+    "effects": [ { "type": "REFRAIN", "times": 2 } ]
+  }
+]

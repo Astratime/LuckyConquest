@@ -389,7 +389,8 @@ public class SymbolStrikes extends Actor implements Disposable {
             case NUGGET -> updateNugget(s, before, now, delta);
             case CROWN -> updateCrown(s, before, now, delta);
             case DEMON_KING, LUCK_APOSTLE -> updateStar(s, before, now, delta);
-            case FANGS, SPIKED_SHIELD, SCYTHE, MOON, PIGGY_BANK, TICKET, ANCHOR, GOLD_CHIP, FLAME, STEAM, SNOWFLAKE, GONG, SPECTRE, DESCENT, BINGO_LIGHT ->
+            case FANGS, SPIKED_SHIELD, SCYTHE, MOON, PIGGY_BANK, TICKET, ANCHOR, GOLD_CHIP, FLAME, STEAM, SNOWFLAKE, GONG, SPECTRE, PEAK, LIGHTNING,
+                THUNDER, SUMMIT, DESCENT, BINGO_LIGHT ->
                 updateNewReel(s, before, now, delta);
             default -> { }
         }
@@ -1109,7 +1110,8 @@ public class SymbolStrikes extends Actor implements Disposable {
             case BOMB -> drawBomb(batch, s, t, alpha);
             case CROWN -> drawCrown(batch, s, t, alpha);
             case DEMON_KING, LUCK_APOSTLE -> drawStar(batch, s, t, alpha);
-            case FANGS, SPIKED_SHIELD, SCYTHE, MOON, PIGGY_BANK, TICKET, ANCHOR, GOLD_CHIP, FLAME, STEAM, SNOWFLAKE, GONG, SPECTRE, DESCENT, BINGO_LIGHT ->
+            case FANGS, SPIKED_SHIELD, SCYTHE, MOON, PIGGY_BANK, TICKET, ANCHOR, GOLD_CHIP, FLAME, STEAM, SNOWFLAKE, GONG, SPECTRE, PEAK, LIGHTNING,
+                THUNDER, SUMMIT, DESCENT, BINGO_LIGHT ->
                 drawNewReel(batch, s, t, alpha);
             default -> { }
         }

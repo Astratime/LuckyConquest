@@ -166,6 +166,8 @@ public class GameSounds implements Disposable {
             case SNOWFLAKE           -> "diamond";
             case GONG                -> "gold_bar";
             case SPECTRE             -> "seven";
+            case PEAK, SUMMIT        -> "gold_bar";
+            case LIGHTNING, THUNDER  -> "seven";
             case PIGGY_BANK, GOLD_CHIP, DEMON_KING, LUCK_APOSTLE -> "gold_bar";
             case SPIKED_SHIELD, ANCHOR -> "diamond";
             case SCYTHE, MOON        -> "seven";

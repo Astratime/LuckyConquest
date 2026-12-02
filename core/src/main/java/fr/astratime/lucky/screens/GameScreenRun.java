@@ -29,6 +29,7 @@ import fr.astratime.lucky.entities.Symbol;
 import fr.astratime.lucky.entities.enemy.Difficulty;
 import fr.astratime.lucky.entities.enemy.EnemyKind;
 import fr.astratime.lucky.entities.tower.CroupierRun;
+import fr.astratime.lucky.entities.tower.EndlessRewards;
 import fr.astratime.lucky.entities.tower.EndlessRun;
 import fr.astratime.lucky.entities.tower.TowerRun;
 import fr.astratime.lucky.entities.tutorial.TutorialRun;
@@ -461,16 +462,33 @@ abstract class GameScreenRun extends GameScreenBase {
             if (!victory) shown.add(restartButton);
             shown.add(menuButton);
         } else if (run instanceof EndlessRun endless) {
-            // Mode sans fin : chaque étage gagné peut battre le record ; une défaite fait remonter depuis l'étage 1.
+            // Mode sans fin : chaque étage gagné peut battre le record ; un étage de boss gagné est un palier, d'où
+            // repart la montée après une défaite, et le premier passage d'un palier donne sa récompense.
             int floor = endless.getFloor();
-            boolean record = victory && luckyGame.getProfile().recordEndlessFloor(floor);
+            PlayerProfile.EndlessWin win = victory ? luckyGame.getProfile().winEndlessFloor(floor)
+                : new PlayerProfile.EndlessWin(false, List.of());
+            boolean checkpoint = victory && EndlessRun.isBossFloor(floor);
+            if (checkpoint) endless.setStartFloor(EndlessRun.startAfter(floor));
             shown.add(victory ? buttons.createAction(Lang.t("Étage suivant"), sounds.buttonClick, this::onContinue)
-                : buttons.createAction(Lang.t("Recommencer à l'étage 1"), sounds.buttonClick, this::onRestart));
+                : buttons.createAction(Lang.f("Recommencer à l'étage {0}", endless.getStartFloor()), sounds.buttonClick,
+                    this::onRestart));
             shown.add(buttons.create(backText(), sounds.buttonClick, this::onBackToChapters));
-            String text = record ? Lang.f("NOUVEAU RECORD : ÉTAGE {0} !", floor)
-                : Lang.f("RECORD : ÉTAGE {0}", Math.max(luckyGame.getProfile().getEndlessBest(), victory ? floor : 0));
-            Label recordLabel = new Label(text, new Label.LabelStyle(shopFont, Palette.GOLD));
+            StringBuilder text = new StringBuilder(win.record() ? Lang.f("NOUVEAU RECORD : ÉTAGE {0} !", floor)
+                : Lang.f("RECORD : ÉTAGE {0}", Math.max(luckyGame.getProfile().getEndlessBest(), victory ? floor : 0)));
+            if (checkpoint) text.append('\n').append(Lang.f("PALIER ATTEINT : TU REPARTIRAS DE L'ÉTAGE {0}",
+                EndlessRun.startAfter(floor)));
+            for (EndlessRewards.Reward reward : win.rewards()) {
+                text.append('\n').append(reward.isReel()
+                    ? Lang.f("RÉCOMPENSE : LE ROULEAU {0} !", reward.displayName())
+                    : Lang.f("RÉCOMPENSE : LA CARTE {0} !", reward.displayName().toUpperCase()));
+            }
+            Label recordLabel = new Label(text.toString(), new Label.LabelStyle(shopFont, Palette.GOLD));
+            recordLabel.setAlignment(Align.center);
             endButtons.add(recordLabel).colspan(shown.size()).padBottom(14f).row();
+            if (!win.rewards().isEmpty()) {
+                sounds.resultPair.play();
+                confetti.burst(Gdx.graphics.getWidth() / 2f, Gdx.graphics.getHeight() / 2f, JOKER_CONFETTI);
+            }
         } else if (run instanceof CroupierRun) { // le Croupier : un seul combat
             shown.add(victory ? buttons.createAction(Lang.t("Retour à l'Histoire"), sounds.buttonClick, this::onBackToChapters)
                 : buttons.createAction(Lang.t("Réessayer"), sounds.buttonClick, this::onRestart));

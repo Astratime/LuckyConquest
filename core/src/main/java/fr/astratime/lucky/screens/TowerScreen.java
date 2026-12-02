@@ -26,6 +26,7 @@ import fr.astratime.lucky.assets.Palette;
 import fr.astratime.lucky.entities.enemy.EnemyKind;
 import fr.astratime.lucky.entities.tower.Chapter;
 import fr.astratime.lucky.entities.tower.CroupierRun;
+import fr.astratime.lucky.entities.tower.EndlessRewards;
 import fr.astratime.lucky.entities.tower.EndlessRun;
 import fr.astratime.lucky.entities.tower.TowerRun;
 import fr.astratime.lucky.views.MenuOption;
@@ -97,6 +98,8 @@ public class TowerScreen extends CasinoMenuScreen {
     private boolean hard;
     /** Mode ADMIN : combat choisi, index dans {@link TowerRun#fights(Chapter)} (0 : le premier ennemi). */
     private int     fight;
+    /** Mode sans fin : palier d'où part la montée (0 : l'étage 1), le plus haut atteint par défaut. */
+    private int     endlessCheckpoint;
 
     public TowerScreen(LuckyGame luckyGame) {
         this(luckyGame, Chapter.values()[0], false);
@@ -217,6 +220,7 @@ public class TowerScreen extends CasinoMenuScreen {
         modeButton   = buttons.create(Lang.t("Mode difficile"), clickSound, this::toggleMode);
         modeButton.setText(hard ? Lang.t("Mode difficile") : Lang.t("Mode normal"));
         modeButton.setVisible(luckyGame.getProfile().isTowerHardOpen());
+        endlessCheckpoint = luckyGame.getProfile().isAdmin() ? 0 : maxEndlessCheckpoint();
         fightButton  = buttons.create("", clickSound, this::nextFight);
         fightButton.setVisible(luckyGame.getProfile().isAdmin());
 
@@ -269,7 +273,10 @@ public class TowerScreen extends CasinoMenuScreen {
         }
         boolean endless = index == ENDLESS_ROW, croupier = index == CROUPIER_ROW;
         // le mode sans fin et le Croupier n'ont qu'un mode
-        modeButton.setVisible(luckyGame.getProfile().isTowerHardOpen() && !endless && !croupier);
+        modeButton.setVisible(luckyGame.getProfile().isTowerHardOpen() && !croupier
+            && (!endless || maxEndlessCheckpoint() > 0 && luckyGame.getProfile().isEndlessOpen()));
+        buttons.setText(modeButton, endless ? Lang.f("Départ : étage {0}", EndlessRun.startAfter(endlessCheckpoint))
+            : hard ? Lang.t("Mode difficile") : Lang.t("Mode normal"));
         fightButton.setVisible(luckyGame.getProfile().isAdmin() && !endless && !croupier);
         if (endless) {
             showEndless();
@@ -304,14 +311,32 @@ public class TowerScreen extends CasinoMenuScreen {
         chapterTitle.setText(Lang.t("L'Ascension sans fin"));
         description.setText(!open
             ? Lang.f("Termine le chapitre {0} en mode difficile pour ouvrir le mode sans fin.", Chapter.last().getNumber())
-            : Lang.f("Des étages sans fin, plus forts que le dernier chapitre difficile. Choisis ton adversaire parmi trois "
-                    + "cartes, un boss tous les {0} étages.\n\n"
-                    + "Chaque étage est plus fort que le précédent. PV et gains gardés, aucune pièce.",
-                EndlessRun.BOSS_EVERY));
+            : Lang.f("Un boss tous les {0} étages, chaque étage plus fort. PV et gains gardés, aucune pièce. Chaque boss "
+                    + "battu est un palier : tu peux repartir juste après, et le premier passage donne une carte ou un "
+                    + "rouleau introuvables ailleurs.", EndlessRun.BOSS_EVERY) + nextEndlessReward());
         ((TextureRegionDrawable) art.getDrawable()).setRegion(new TextureRegion(enemyTextures.chapterArt(Chapter.last())));
         art.setVisible(open);
         lockMark.setVisible(!open);
         showStart(open);
+    }
+
+    /** @return la ligne de la prochaine récompense du mode sans fin (vide s'il n'y en a plus). */
+    private String nextEndlessReward() {
+        EndlessRewards.Reward next = EndlessRewards.next(luckyGame.getProfile().isAdmin() ? 0
+            : luckyGame.getProfile().getEndlessBest());
+        if (next == null) return "";
+        return "\n" + (next.isReel()
+            ? Lang.f("Prochaine récompense, étage {0} : le rouleau {1}.", next.floor(), next.displayName())
+            : Lang.f("Prochaine récompense, étage {0} : la carte {1}.", next.floor(), next.displayName()));
+    }
+
+    /**
+     * @return le plus haut palier d'où une montée peut partir : celui du record (en mode ADMIN, le dernier palier
+     *         qui a une récompense, pour tout essayer)
+     */
+    private int maxEndlessCheckpoint() {
+        if (luckyGame.getProfile().isAdmin()) return EndlessRewards.all().get(EndlessRewards.all().size() - 1).floor();
+        return luckyGame.getProfile().getEndlessCheckpoint();
     }
 
     /** Montre le Croupier, boss secret : son portrait et son défi. */
@@ -357,7 +382,8 @@ public class TowerScreen extends CasinoMenuScreen {
     private void launch() {
         if (leaving || !isRowOpen(selected)) return;
         if (selected == ENDLESS_ROW) {
-            goTo(() -> new GameScreen(luckyGame, new EndlessRun()));
+            int start = EndlessRun.startAfter(endlessCheckpoint);
+            goTo(() -> new GameScreen(luckyGame, new EndlessRun(start)));
             return;
         }
         if (selected == CROUPIER_ROW) {
@@ -393,6 +419,11 @@ public class TowerScreen extends CasinoMenuScreen {
 
     /** Bascule entre le mode normal et le mode difficile. */
     private void toggleMode() {
+        if (selected == ENDLESS_ROW) { // mode sans fin : le palier de départ suivant (du plus haut, puis de l'étage 1)
+            endlessCheckpoint = endlessCheckpoint <= 0 ? maxEndlessCheckpoint() : endlessCheckpoint - EndlessRun.BOSS_EVERY;
+            showChapter();
+            return;
+        }
         hard = !hard;
         modeButton.setText(hard ? Lang.t("Mode difficile") : Lang.t("Mode normal"));
         showChapter();

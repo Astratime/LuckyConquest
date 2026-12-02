@@ -455,6 +455,58 @@
     ]
   },
   {
+    "id": "bingo_peak",
+    "name": "Bingo Pic",
+    "assetPath": "cards/test/bingo_peak.png",
+    "consumable": true,
+    "effects": [
+      {
+        "type": "BINGO",
+        "power": 1,
+        "symbol": "PEAK"
+      }
+    ]
+  },
+  {
+    "id": "bingo_lightning",
+    "name": "Bingo Foudre",
+    "assetPath": "cards/test/bingo_lightning.png",
+    "consumable": true,
+    "effects": [
+      {
+        "type": "BINGO",
+        "power": 1,
+        "symbol": "LIGHTNING"
+      }
+    ]
+  },
+  {
+    "id": "bingo_thunder",
+    "name": "Bingo Tonnerre",
+    "assetPath": "cards/test/bingo_thunder.png",
+    "consumable": true,
+    "effects": [
+      {
+        "type": "BINGO",
+        "power": 1,
+        "symbol": "THUNDER"
+      }
+    ]
+  },
+  {
+    "id": "bingo_summit",
+    "name": "Bingo Sommet",
+    "assetPath": "cards/test/bingo_summit.png",
+    "consumable": true,
+    "effects": [
+      {
+        "type": "BINGO",
+        "power": 1,
+        "symbol": "SUMMIT"
+      }
+    ]
+  },
+  {
     "id": "bingo_descent",
     "name": "Bingo Descente aux enfers",
     "assetPath": "cards/test/bingo_descent.png",
