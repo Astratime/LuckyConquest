@@ -341,13 +341,16 @@ public class OptionsMenu implements Disposable {
                 toggleView, direction -> toggleView.run()));
     }
 
-    /** @return l'onglet « Audio » : volume de la musique, volume des sons. */
+    /** @return l'onglet « Audio » : volume de la musique, volume des sons, son quand la fenêtre est quittée. */
     public static List<Entry> audioEntries(AudioSettings audio) {
+        Runnable toggleBackground = () -> audio.setBackgroundSound(!audio.isBackgroundSound());
         return List.of(
             new Entry(() -> Lang.f("Musique : {0} %", AudioSettings.percent(audio.getMusicVolume())),
                 () -> cycle(audio::stepMusicVolume, audio.getMusicVolume()), audio::stepMusicVolume),
             new Entry(() -> Lang.f("Sons : {0} %", AudioSettings.percent(audio.getSoundVolume())),
-                () -> cycle(audio::stepSoundVolume, audio.getSoundVolume()), audio::stepSoundVolume));
+                () -> cycle(audio::stepSoundVolume, audio.getSoundVolume()), audio::stepSoundVolume),
+            new Entry(() -> audio.isBackgroundSound() ? Lang.t("Fenêtre quittée : son gardé") : Lang.t("Fenêtre quittée : son coupé"),
+                toggleBackground, direction -> toggleBackground.run()));
     }
 
     /**

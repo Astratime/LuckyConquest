@@ -16,6 +16,10 @@ public class AudioSettings {
     private static final String PREFERENCES  = "lucky-conquest";
     private static final String SOUND_VOLUME = "soundVolume";
     private static final String MUSIC_VOLUME = "musicVolume";
+    private static final String BACKGROUND_SOUND = "backgroundSound";
+
+    /** {@code true} quand la fenêtre du jeu n'est plus au premier plan (réduite ou autre fenêtre active). */
+    private static volatile boolean inBackground;
 
     private final Preferences preferences = Gdx.app.getPreferences(PREFERENCES);
 
@@ -24,6 +28,26 @@ public class AudioSettings {
 
     /** @return le volume de la musique, de 0 à 1. */
     public float getMusicVolume() { return preferences.getFloat(MUSIC_VOLUME, 1f); }
+
+    /** @return le volume des bruitages vraiment appliqué : 0 si la fenêtre est quittée et le son coupé en arrière-plan. */
+    public float effectiveSoundVolume() { return silenced() ? 0f : getSoundVolume(); }
+
+    /** @return le volume de la musique vraiment appliqué : 0 si la fenêtre est quittée et le son coupé en arrière-plan. */
+    public float effectiveMusicVolume() { return silenced() ? 0f : getMusicVolume(); }
+
+    private boolean silenced() { return inBackground && !isBackgroundSound(); }
+
+    /** @return {@code true} si le son continue quand la fenêtre est quittée (coupé par défaut, 2026-12-02). */
+    public boolean isBackgroundSound() { return preferences.getBoolean(BACKGROUND_SOUND, false); }
+
+    /** Garde ({@code true}) ou coupe le son quand la fenêtre est quittée. */
+    public void setBackgroundSound(boolean kept) {
+        preferences.putBoolean(BACKGROUND_SOUND, kept);
+        preferences.flush();
+    }
+
+    /** La fenêtre du jeu passe en arrière-plan ({@code true}) ou revient au premier plan. */
+    public static void setInBackground(boolean background) { inBackground = background; }
 
     /** Monte ({@code direction} > 0) ou baisse d'un palier le volume des bruitages, entre 0 et 1. */
     public void stepSoundVolume(int direction) { step(SOUND_VOLUME, getSoundVolume(), direction); }
