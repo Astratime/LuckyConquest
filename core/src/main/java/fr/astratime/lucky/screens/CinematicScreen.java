@@ -196,16 +196,10 @@ public class CinematicScreen extends CasinoMenuScreen {
                 new TextureRegion(chipTexture), ROW_WIDTH, ROW_HEIGHT);
             row.addListener(new ClickListener() {
                 @Override
-                public void enter(InputEvent event, float x, float y, int pointer, Actor fromActor) {
-                    super.enter(event, x, y, pointer, fromActor);
-                    if (pointer == -1 && !isPlaying()) selectCategory(index, true);
-                }
-
-                @Override
                 public void clicked(InputEvent event, float x, float y) {
                     if (isPlaying()) return;
                     if (category == index && place >= 0) closePlace(); // l'Exploration recliquée : retour aux lieux
-                    else selectCategory(index, false);
+                    else selectCategory(index, category != index);
                 }
             });
             categoryRows.add(row);
@@ -576,16 +570,11 @@ public class CinematicScreen extends CasinoMenuScreen {
                 ITEM_WIDTH, ITEM_HEIGHT);
             row.addListener(new ClickListener() {
                 @Override
-                public void enter(InputEvent event, float x, float y, int pointer, Actor fromActor) {
-                    super.enter(event, x, y, pointer, fromActor);
-                    if (pointer == -1 && !isPlaying()) select(index, true);
-                }
-
-                @Override
                 public void clicked(InputEvent event, float x, float y) {
                     if (isPlaying()) return;
-                    select(index, false);
-                    activate();
+                    // Premier clic : sélectionne (le survol ne change plus rien) ; reclic : ouvre ou joue.
+                    if (selected == index) activate();
+                    else select(index, true);
                 }
             });
             itemRows.add(row);
@@ -633,19 +622,15 @@ public class CinematicScreen extends CasinoMenuScreen {
                 new TextureRegion(chipTexture), variantWidth(), VARIANT_HEIGHT);
             row.addListener(new ClickListener() {
                 @Override
-                public void enter(InputEvent event, float x, float y, int pointer, Actor fromActor) {
-                    super.enter(event, x, y, pointer, fromActor);
-                    if (pointer == -1 && variant != index && !isPlaying()) {
+                public void clicked(InputEvent event, float x, float y) {
+                    if (isPlaying()) return;
+                    // Premier clic : sélectionne ; reclic sur la variante choisie : la joue.
+                    if (variant == index) {
+                        activate();
+                    } else {
                         hoverSound.play();
                         selectMoment(moment, index, false);
                     }
-                }
-
-                @Override
-                public void clicked(InputEvent event, float x, float y) {
-                    if (isPlaying()) return;
-                    selectMoment(moment, index, false);
-                    activate();
                 }
             });
             row.setSelected(i == variant);
