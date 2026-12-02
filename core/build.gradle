@@ -43,6 +43,8 @@ tasks.register('simulate', JavaExec) {
   if (project.hasProperty('hardplace')) args '--hardplace'
   if (project.hasProperty('profiles')) args '--profiles'
   if (project.hasProperty('progress')) args '--progress'
+  if (project.hasProperty('endless')) args '--endless'
+  if (project.hasProperty('floors')) systemProperty 'lucky.floors', project.property('floors')
   if (project.hasProperty('journey')) args '--journey'
   ['what','levels'].each { p -> if (project.hasProperty(p)) systemProperty "lucky.$p", project.property(p) }
   if (project.hasProperty('journal')) systemProperty 'lucky.journal', project.property('journal')

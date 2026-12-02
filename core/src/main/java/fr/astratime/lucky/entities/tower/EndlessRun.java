@@ -25,8 +25,11 @@ import java.util.Random;
  *       ({@link #BOSSES}).</li>
  * </ul>
  * Comme dans la Tour, le joueur garde ses PV, ses gains et ses cartes d'un étage
- * à l'autre, et ne gagne aucune pièce. Une défaite fait recommencer à l'étage 1 ;
- * le plus haut étage gagné est le record ({@link fr.astratime.lucky.progress.PlayerProfile#getEndlessBest()}).
+ * à l'autre, et ne gagne aucune pièce. Le plus haut étage gagné est le record
+ * ({@link fr.astratime.lucky.progress.PlayerProfile#getEndlessBest()}).
+ * <p>
+ * Paliers (Astra, 2026-12-02) : chaque étage de boss gagné est un palier ({@link EndlessRewards}). Une montée part de
+ * l'étage 1 ou juste au-dessus d'un palier atteint ; une défaite la fait recommencer là où elle était partie.
  */
 public class EndlessRun implements CombatRun {
 
@@ -54,6 +57,8 @@ public class EndlessRun implements CombatRun {
     }
 
     private final Random    random;
+    /** Étage de départ de la montée : 1, ou juste au-dessus d'un palier. */
+    private int             startFloor;
     /** Étage en cours, à partir de 1. */
     private int             floor;
     private EnemyKind       enemy;
@@ -65,15 +70,38 @@ public class EndlessRun implements CombatRun {
         this(GameRandom.live());
     }
 
+    /** Une montée qui part de l'étage {@code startFloor} (1, ou juste au-dessus d'un palier). */
+    public EndlessRun(int startFloor) {
+        this(startFloor, GameRandom.live());
+    }
+
     /** @param random ennemis tirés (graine fixe pour les tests) */
     public EndlessRun(Random random) {
-        this.random = random;
+        this(1, random);
+    }
+
+    /** @param random ennemis tirés (graine fixe pour les tests) */
+    public EndlessRun(int startFloor, Random random) {
+        this.random     = random;
+        this.startFloor = startFloor;
         start();
     }
 
-    /** Étage 1, contre un ennemi tiré au hasard. */
+    /** @return l'étage de départ d'une montée qui repart du palier {@code checkpoint} (0 : l'étage 1). */
+    public static int startAfter(int checkpoint) { return Math.max(0, checkpoint) + 1; }
+
+    /** @return l'étage où la montée recommence après une défaite. */
+    public int getStartFloor() { return startFloor; }
+
+    /**
+     * Change l'étage où la montée recommence après une défaite (un palier gagné pendant la montée, voir
+     * {@link #startAfter(int)}). Il n'est jamais un étage de boss.
+     */
+    public void setStartFloor(int startFloor) { this.startFloor = Math.max(1, startFloor); }
+
+    /** Étage de départ, contre un ennemi tiré au hasard (le départ suit toujours un palier : jamais un boss). */
     private void start() {
-        floor   = 1;
+        floor   = startFloor;
         enemy   = ENEMIES.get(random.nextInt(ENEMIES.size()));
         choices = List.of();
     }
@@ -138,7 +166,7 @@ public class EndlessRun implements CombatRun {
         return enemy;
     }
 
-    /** Défaite : la montée recommence à l'étage 1, sa cagnotte effacée. */
+    /** Défaite : la montée recommence à son étage de départ, sa cagnotte effacée. */
     @Override
     public void restart() {
         pot.take();

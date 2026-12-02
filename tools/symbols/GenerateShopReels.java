@@ -5,7 +5,8 @@ import java.util.function.BiPredicate;
 
 /**
  * Dessine les rouleaux vendus à la boutique (assets/symbols/13 à 20, puis 22 à 28),
- * les rouleaux des lieux (21 la Pépite, 29 à 32, 35 la Vapeur, 36 le Flocon, 38 le Gong, 37 le Spectre) et ceux des Bingos imposés (33, 34), dans le
+ * les rouleaux des lieux (21 la Pépite, 29 à 32, 35 la Vapeur, 36 le Flocon, 38 le Gong, 37 le Spectre), ceux des paliers
+ * du mode sans fin (39 le Pic, 40 la Foudre, 41 le Tonnerre, 42 le Sommet) et ceux des Bingos imposés (33, 34), dans le
  * style des rouleaux classiques : 24 x 20 pixels de 6 px sur fond gris clair,
  * contour sombre, bord éclairé en haut à gauche et ombré en bas à droite.
  * Dessine aussi leur carte Bingo de test (assets/cards/test/), sur le modèle de
@@ -45,6 +46,11 @@ public class GenerateShopReels {
         reel("36-snowflake", "bingo_snowflake", snowflake());
         reel("38-gong", "bingo_gong", gong());
         reel("37-spectre", "bingo_spectre", spectre());
+        // Paliers du mode sans fin (2026-12-02)
+        reel("39-peak", "bingo_peak", peak());
+        reel("40-lightning", "bingo_lightning", lightning());
+        reel("41-thunder", "bingo_thunder", thunder());
+        reel("42-summit", "bingo_summit", summit());
         reel("33-descent", "bingo_descent", descent());
         reel("34-bingo_light", "bingo_bingo_light", bingoLight());
         recolor("gain_500", "gain_2000", new int[] {0xff460a1a, 0xff681228, 0xff540e20},
@@ -450,6 +456,60 @@ public class GenerateShopReels {
             || (y >= 16 && y < 18.5 && Math.abs(x - 12) <= 6.2 && ((int) Math.floor((x - 5.8) / 2.1)) % 2 == 0));
         fill(g, COAL, (x, y) -> (Math.abs(x - 9.5) <= 1 && y >= 6 && y < 9) || (Math.abs(x - 14.5) <= 1 && y >= 6 && y < 9)
             || Math.hypot(x - 12, y - 12) <= 1.4);
+        return g;
+    }
+
+    /** Pic : deux montagnes de roche grise aux sommets enneigés, un fanion d'or planté sur la plus haute. */
+    private static int[][] peak() {
+        int[][] g = grid();
+        Shade rock = new Shade(0xff8a8ea0, 0xffb8bccc, 0xff4e5266);
+        BiPredicate<Double, Double> high = (x, y) -> y >= 4 && y < 19 && Math.abs(x - 10) <= (y - 3.5) * 0.85;
+        BiPredicate<Double, Double> low  = (x, y) -> y >= 9 && y < 19 && Math.abs(x - 17.5) <= (y - 8.5) * 0.85;
+        fill(g, rock, (x, y) -> low.test(x, y) && !high.test(x, y));
+        fill(g, WHITE, (x, y) -> low.test(x, y) && !high.test(x, y) && y < 12.5);
+        fill(g, rock, high);
+        fill(g, WHITE, (x, y) -> high.test(x, y) && (y < 8.5 || (y < 10 && ((int) Math.floor(x)) % 2 == 0)));
+        fill(g, BROWN, (x, y) -> y >= 0.5 && y < 4 && Math.abs(x - 10) <= 0.5);
+        fill(g, GOLD, (x, y) -> y >= 0.5 && y < 3 && x >= 10.5 && x < 15 - (y - 0.5) * 0.8);
+        return g;
+    }
+
+    /** Foudre : un grand éclair jaune en zigzag, du haut à gauche au bas à droite. */
+    private static int[][] lightning() {
+        int[][] g = grid();
+        double[] px = {13, 20, 14, 18, 7, 11, 5};
+        double[] py = {0.5, 0.5, 7.5, 7.5, 19.5, 11, 11};
+        fill(g, YELLOW, (x, y) -> insidePolygon(px, py, x, y));
+        for (int y = 2; y < 7; y++) dot(g, 15 + (7 - y) / 2, y, 0xffffffff); // reflet blanc
+        return g;
+    }
+
+    /** Tonnerre : un nuage d'orage sombre d'où tombent deux éclairs jaunes. */
+    private static int[][] thunder() {
+        int[][] g = grid();
+        fill(g, COAL, (x, y) -> Math.hypot(x - 8, y - 7) <= 4.6 || Math.hypot(x - 14, y - 5.5) <= 5.4
+            || Math.hypot(x - 18.5, y - 8) <= 4 || (y >= 7 && y < 11.5 && x >= 4 && x < 21));
+        double[] ax = {9, 12.5, 10.5, 12, 7, 8.5, 6.5};
+        double[] ay = {11.5, 11.5, 14, 14, 19.5, 15.5, 15.5};
+        fill(g, YELLOW, (x, y) -> insidePolygon(ax, ay, x, y));
+        double[] bx = {15.5, 18.5, 17, 18.5, 14.5, 15.5, 14};
+        double[] by = {11.5, 11.5, 13.5, 13.5, 18, 15, 15};
+        fill(g, YELLOW, (x, y) -> insidePolygon(bx, by, x, y));
+        return g;
+    }
+
+    /** Sommet : une montagne bleue au sommet enneigé, couronnée d'une étoile d'or qui rayonne. */
+    private static int[][] summit() {
+        int[][] g = grid();
+        fill(g, BLUE, (x, y) -> y >= 8 && y < 19 && Math.abs(x - 12) <= (y - 7) * 0.95);
+        fill(g, ICE, (x, y) -> y >= 8 && y < 12 && Math.abs(x - 12) <= (y - 7) * 0.95);
+        double cx = 12, cy = 4.5;
+        fill(g, GOLD, (x, y) -> {
+            double dx = x - cx, dy = y - cy, r = Math.hypot(dx, dy), a = Math.atan2(dy, dx) + Math.PI / 2;
+            double edge = 4.2 * (0.55 + 0.45 * Math.cos(5 * a));
+            return r <= Math.max(2.0, edge);
+        });
+        dot(g, 12, 4, 0xffffffff);
         return g;
     }
 

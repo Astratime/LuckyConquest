@@ -70,6 +70,24 @@ class EndlessRunTest {
     }
 
     @Test
+    void aClimbFromACheckpointStartsAndRestartsAfterIt() {
+        EndlessRun run = new EndlessRun(EndlessRun.startAfter(10), new Random(5));
+        assertEquals(11, run.getFloor());
+        assertFalse(run.isBossStage());
+        assertTrue(EndlessRun.ENEMIES.contains(run.getEnemy()));
+        for (int floor = 12; floor <= 15; floor++) {
+            if (run.win() == CombatRun.Next.CHOOSE_ENEMY) run.choose(0);
+        }
+        assertEquals(15, run.getFloor());
+        assertTrue(run.isBossStage());
+        run.setStartFloor(EndlessRun.startAfter(15)); // le boss de l'étage 15 battu : un nouveau palier
+        run.win();
+        run.restart();
+        assertEquals(16, run.getFloor(), "une défaite repart du dernier palier");
+        assertEquals(Difficulty.endless(16), run.getDifficulty());
+    }
+
+    @Test
     void floorOneIsAlreadyStrongerThanHardChapterSix() {
         int hardSixPower = EnemyKind.hardPower(6);
         long hardSixBossHp = EnemyKind.hardBossHp(6);
