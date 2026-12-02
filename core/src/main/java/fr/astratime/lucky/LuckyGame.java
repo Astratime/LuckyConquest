@@ -47,6 +47,9 @@ public class LuckyGame extends Game {
     private String saveNotice;
 
     /** Jeu sans réglage du mode d'affichage (plateformes sans fenêtre, tests). */
+    /** Réglages du son, pour la touche N qui coupe tout le son. */
+    private AudioSettings audio;
+
     public LuckyGame() {
         this(ScreenModeSwitcher.NONE);
     }
@@ -178,6 +181,11 @@ public class LuckyGame extends Game {
     @Override
     public void render() {
         if (gamepad != null) gamepad.update(com.badlogic.gdx.Gdx.graphics.getDeltaTime());
+        // N coupe ou remet tout le son, sur tous les écrans (même place en AZERTY et QWERTY ; 2026-12-02)
+        if (com.badlogic.gdx.Gdx.input.isKeyJustPressed(com.badlogic.gdx.Input.Keys.N)) {
+            if (audio == null) audio = new AudioSettings();
+            audio.toggleMuted();
+        }
         super.render();
         if (gamepad != null) gamepad.draw();
     }
