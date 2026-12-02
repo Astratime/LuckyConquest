@@ -111,6 +111,8 @@ public class PlayerProfile {
         new int[]{0x5a, 0x24, 0x28, 0x23, 0x21, 0x19, 0x38, 0x3d, 0x0b, 0x01, 0x03, 0x17});
     static final String KEY_GUIDES        = "guides";
     static final String KEY_BINGOS        = "bingos";
+    /** Cartes déjà vues à la Table du croupier : les autres y portent « NOUVEAU » (2026-12-02). */
+    static final String KEY_SEEN_CARDS    = "seenCards";
     static final String KEY_STATS         = "stats";
     static final String KEY_HISTORY       = "history";
     static final String KEY_ACHIEVEMENTS  = "achievements";
@@ -198,6 +200,7 @@ public class PlayerProfile {
     private final Set<String> seenGuides = new LinkedHashSet<>();
     /** Symboles dont la célébration de Bingo a été vue jusqu'au bout, par nom : elle se passe d'un clic. */
     private final Set<String> seenBingos = new LinkedHashSet<>();
+    private final Set<String> seenCards = new LinkedHashSet<>();
     /** Statistiques de la partie (le mode ADMIN et le tutoriel n'y comptent pas). */
     private final PlayerStats stats;
     private final PlaceHistory history;
@@ -269,6 +272,9 @@ public class PlayerProfile {
         endlessBest = (int) Math.min(Integer.MAX_VALUE, parseCoins(storage.get(KEY_ENDLESS_BEST)));
         readNames(storage.get(KEY_GUIDES), seenGuides);
         readNames(storage.get(KEY_BINGOS), seenBingos);
+        String savedSeen = storage.get(KEY_SEEN_CARDS);
+        if (savedSeen == null) seenCards.addAll(collection.keySet()); // sauvegarde d'avant : rien n'est « nouveau »
+        else readNames(savedSeen, seenCards);
         stats = PlayerStats.decode(storage.get(KEY_STATS));
         history = PlaceHistory.decode(storage.get(KEY_HISTORY));
         Set<String> achieved = new LinkedHashSet<>();
@@ -891,6 +897,19 @@ public class PlayerProfile {
     // -------------------------------------------------------------------------
     // Collection et deck
     // -------------------------------------------------------------------------
+
+    /** @return {@code true} si la carte {@code id} est possédée mais pas encore vue à la Table du croupier (jamais en ADMIN). */
+    public boolean isNewCard(String id) {
+        return !admin && collection.containsKey(id) && !seenCards.contains(id);
+    }
+
+    /** Toutes les cartes possédées sont vues (en quittant la Table du croupier), et c'est enregistré. */
+    public void markCardsSeen() {
+        if (admin || seenCards.containsAll(collection.keySet())) return;
+        seenCards.addAll(collection.keySet());
+        storage.put(KEY_SEEN_CARDS, String.join(",", seenCards));
+        storage.flush();
+    }
 
     /** @return les cartes possédées et leur nombre d'exemplaires, par id, dans l'ordre où elles ont été obtenues. */
     public Map<String, Integer> getCollection() {
@@ -1703,6 +1722,7 @@ public class PlayerProfile {
         storage.put(KEY_ADMIN_MACHINE, encodeSymbols(adminMachine));
         storage.put(KEY_STATS, stats.encode());
         storage.put(KEY_HISTORY, history.encode());
+        storage.put(KEY_SEEN_CARDS, String.join(",", seenCards));
         storage.put(KEY_ACHIEVEMENTS, achievements.stream().map(Enum::name).collect(Collectors.joining(",")));
         storage.put(KEY_POTS, encodePots(pots));
         storage.put(KEY_COSMETICS, boughtCosmetics.stream().map(Enum::name).collect(Collectors.joining(",")));
