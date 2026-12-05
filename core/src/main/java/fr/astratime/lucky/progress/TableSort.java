@@ -44,6 +44,45 @@ public final class TableSort {
         public CardSort next() { return values()[(ordinal() + 1) % values().length]; }
     }
 
+    /** Filtres de la collection (2026-12-02) : n'afficher qu'une enseigne, les archétypes, les autres ou les nouvelles. */
+    public enum CardFilter {
+        ALL("Tout"),
+        PIQUE("Pique"),
+        COEUR("Coeur"),
+        TREFLE("Trèfle"),
+        CARREAU("Carreau"),
+        /** Cartes d'archétype (sans enseigne). */
+        ARCHETYPES("Archétypes"),
+        /** Cartes sans enseigne ni archétype. */
+        OTHERS("Autres"),
+        /** Cartes obtenues depuis la dernière visite de la Table. */
+        NEW("Nouvelles");
+
+        private final String label;
+
+        CardFilter(String label) { this.label = label; }
+
+        /** @return le nom du filtre, dans la langue choisie. */
+        public String getLabel() { return Lang.t(label); }
+
+        /** @return le filtre suivant (le dernier revient au premier). */
+        public CardFilter next() { return values()[(ordinal() + 1) % values().length]; }
+
+        /** @return {@code true} si la carte {@code card} ({@code isNew} : pas encore vue) passe le filtre. */
+        public boolean matches(Card card, boolean isNew) {
+            return switch (this) {
+                case ALL        -> true;
+                case PIQUE      -> card.getSuit() == Card.Suit.PIQUE;
+                case COEUR      -> card.getSuit() == Card.Suit.COEUR;
+                case TREFLE     -> card.getSuit() == Card.Suit.TREFLE;
+                case CARREAU    -> card.getSuit() == Card.Suit.CARREAU;
+                case ARCHETYPES -> card.getSuit() == null && card.getArchetype() != null;
+                case OTHERS     -> card.getSuit() == null && card.getArchetype() == null;
+                case NEW        -> isNew;
+            };
+        }
+    }
+
     /** Tris des rouleaux possédés. */
     public enum ReelSort {
         /** Les rouleaux de la machine d'abord (dans son ordre), puis les autres. */

@@ -204,6 +204,9 @@ public class CroupierTableScreen extends CasinoMenuScreen {
     /** Change l'ordre des cartes (onglet « Deck ») ou des rouleaux (onglet « Rouleaux »). */
     private final TextButton  sortButton;
     private TableSort.CardSort cardSort = TableSort.CardSort.DECK_FIRST;
+    /** Filtre de la collection (2026-12-02) : une enseigne, les archétypes, les autres, les nouvelles. */
+    private final TextButton  filterButton;
+    private TableSort.CardFilter cardFilter = TableSort.CardFilter.ALL;
     private TableSort.ReelSort reelSort = TableSort.ReelSort.MACHINE_FIRST;
     private final Label       hint;
     private final TextButton  saveButton;
@@ -303,6 +306,7 @@ public class CroupierTableScreen extends CasinoMenuScreen {
             refresh();
         });
         sortButton    = buttons.create(sortText(), clickSound, this::nextSort);
+        filterButton  = buttons.create(filterText(), clickSound, this::nextFilter);
         sheetButton   = buttons.create(Lang.t("Fiche"), clickSound, this::toggleSheet);
         backButton    = buttons.create(Lang.t("Retour"), clickSound, this::onBack);
         editingSlot = profile.getDeckSlot();
@@ -336,6 +340,7 @@ public class CroupierTableScreen extends CasinoMenuScreen {
         stage.addActor(prestigeTab);
         stage.addActor(classicButton);
         stage.addActor(sortButton);
+        stage.addActor(filterButton);
         stage.addActor(hint);
         stage.addActor(saveButton);
         stage.addActor(starterButton);
@@ -437,6 +442,7 @@ public class CroupierTableScreen extends CasinoMenuScreen {
         classicButton.setVisible(reels);
         clearButton.setVisible(!rank);
         sortButton.setVisible(!rank);
+        filterButton.setVisible(deck);
         counter.setVisible(!rank);
         rankScroll.setVisible(ranks);
         rankDetail.setVisible(ranks);
@@ -484,14 +490,28 @@ public class CroupierTableScreen extends CasinoMenuScreen {
         refresh();
     }
 
-    /** Range les cases de la collection dans l'ordre du tri choisi, et remonte la liste. */
+    /** @return le texte du bouton « Filtre ». */
+    private String filterText() {
+        return Lang.f("Filtre : {0}", cardFilter.getLabel());
+    }
+
+    /** Bouton « Filtre » : passe au filtre suivant (Tout, une enseigne, Archétypes, Autres, Nouvelles). */
+    private void nextFilter() {
+        cardFilter = cardFilter.next();
+        buttons.setText(filterButton, filterText());
+        sortCollection();
+        layout();
+        refresh();
+    }
+
+    /** Range les cases de la collection dans l'ordre du tri choisi (celles du filtre seulement), et remonte la liste. */
     private void sortCollection() {
         List<Card> sorted = TableSort.sortCards(new ArrayList<>(cards.values()), draft.getCopies(), cardSort);
         cards.clear();
         cells.clear();
         for (Card card : sorted) {
             cards.put(card.getId(), card);
-            cells.add(cellsById.get(card.getId()));
+            if (cardFilter.matches(card, profile.isNewCard(card.getId()))) cells.add(cellsById.get(card.getId()));
         }
         grid.clearChildren(); // la grille se refait à la mise en page
         if (scroll != null) scroll.setScrollY(0f);
@@ -845,6 +865,21 @@ public class CroupierTableScreen extends CasinoMenuScreen {
         holder.addActor(upgrade);
         cellUpgrades.put(card.getId(), upgrade);
 
+        // « NOUVEAU », en haut de la carte, tant qu'elle n'a pas été vue à la Table (2026-12-02).
+        if (profile.isNewCard(card.getId())) {
+            Image newBand = new Image(new TextureRegionDrawable(new TextureRegion(hud.pixel)));
+            newBand.setColor(0.55f, 0.08f, 0.08f, 0.92f);
+            newBand.setBounds(0f, CARD_HEIGHT - 30f, CARD_WIDTH, 30f);
+            newBand.setTouchable(Touchable.disabled);
+            Label newText = new Label(Lang.t("NOUVEAU"), new Label.LabelStyle(upgradeFont, Color.WHITE));
+            newText.setColor(Palette.GOLD);
+            newText.setAlignment(Align.center);
+            newText.setBounds(0f, CARD_HEIGHT - 29f, CARD_WIDTH, 28f);
+            newText.setTouchable(Touchable.disabled);
+            holder.addActor(newBand);
+            holder.addActor(newText);
+        }
+
         ClickListener listener = new ClickListener(-1) {
             @Override
             public void enter(InputEvent event, float x, float y, int pointer, Actor fromActor) {
@@ -949,10 +984,9 @@ public class CroupierTableScreen extends CasinoMenuScreen {
             count.setColor(inDeck >= max ? Palette.GOLD : inDeck > 0 ? Color.WHITE : Palette.CREAM);
             cellUpgrades.get(id).setVisible(profile.upgradeOffer(id) == null); // même sans les pièces : la fenêtre dit le prix
         }
-        int index = 0;
         for (String id : cards.keySet()) {
             // Les cartes déjà dans le deck (ou dont l'autre version, normale ou « + », y est) s'assombrissent.
-            Group holder = (Group) cells.get(index++).getChildren().first();
+            Group holder = (Group) cellsById.get(id).getChildren().first();
             boolean usedUp = draft.getCopies(id) >= draft.getMaxCopies(id)
                 || PlayerProfile.inDeckAnyVersion(draft.getCopies(), id);
             holder.setColor(usedUp ? USED_UP : Color.WHITE);
@@ -1212,6 +1246,7 @@ public class CroupierTableScreen extends CasinoMenuScreen {
     private void leaveTo(Supplier<Screen> next) {
         if (leaving) return;
         tooltip.hide();
+        profile.markCardsSeen(); // « NOUVEAU » disparaît : les cartes ont été vues
         goTo(next);
     }
 
@@ -1239,6 +1274,7 @@ public class CroupierTableScreen extends CasinoMenuScreen {
         collectionHead.setPosition(MARGIN + PANEL_PAD, panelTop - PANEL_PAD - collectionHead.getHeight());
         sortButton.setPosition(MARGIN + collectionWidth - PANEL_PAD - sortButton.getWidth(),
             collectionHead.getY() + (collectionHead.getHeight() - sortButton.getHeight()) / 2f);
+        filterButton.setPosition(sortButton.getX() - 16f - filterButton.getWidth(), sortButton.getY());
         float gridTop = collectionHead.getY() - 12f;
         float gridWidth = collectionWidth - PANEL_PAD * 2;
         int newColumns = Math.max(1, (int) ((gridWidth + CELL_GAP) / (CARD_WIDTH + CELL_GAP)));
