@@ -7,7 +7,9 @@ import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.scenes.scene2d.Group;
 import com.badlogic.gdx.scenes.scene2d.Touchable;
 import com.badlogic.gdx.scenes.scene2d.actions.Actions;
+import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.scenes.scene2d.ui.Image;
+import com.badlogic.gdx.scenes.scene2d.ui.Label;
 import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable;
 import fr.astratime.lucky.animations.GlowBorder;
 import fr.astratime.lucky.animations.MarqueeLights;
@@ -62,6 +64,7 @@ public class TableView {
     private static final float HAND_GAP        = 40f;  // entre la machine et la rangée de cartes
     private static final float CARD_GAP        = 20f;  // entre deux cartes de la rangée
     private static final float SLOT_OUTLINE    = 4f;   // contour imprimé autour d'un emplacement
+    private static final float SLOT_NUMBER_GAP = 1f;   // entre le contour d'un emplacement et son numéro
 
     // Séparation avec le côté adverse
     private static final float DIVIDER_GAP  = 60f;     // au-dessus de la rangée de cartes
@@ -90,6 +93,8 @@ public class TableView {
     private final List<RainbowBorder> reelRainbows = new ArrayList<>();
     private final List<GlowBorder>    reelGlows    = new ArrayList<>();
     private final List<Image>         cardSlots    = new ArrayList<>();
+    /** Numéro imprimé sous chaque emplacement de la main : la touche (1 à 8) qui joue sa carte. */
+    private final List<Label>         slotNumbers  = new ArrayList<>();
     private final Image               enemyReelFrame;
     private final List<Image>         enemyReelCells = new ArrayList<>();
     /** Rouleaux de l'ennemi affichés (3, sauf la Machine Originelle). */
@@ -141,6 +146,23 @@ public class TableView {
         layout();
     }
 
+    /**
+     * Imprime sous chaque emplacement de la main son numéro, la touche 1 à 8 qui joue la
+     * carte posée dessus.
+     */
+    public void showSlotNumbers(BitmapFont font) {
+        if (!slotNumbers.isEmpty()) return;
+        Label.LabelStyle style = new Label.LabelStyle(font, new Color(0.96f, 0.82f, 0.45f, 0.8f));
+        for (int i = 0; i < Player.MAX_HAND_SIZE; i++) {
+            Label number = new Label(String.valueOf(i + 1), style);
+            number.setTouchable(Touchable.disabled);
+            number.pack();
+            group.addActorAfter(cardSlots.get(i), number);
+            slotNumbers.add(number);
+        }
+        layout();
+    }
+
     private Image add(Image image) {
         group.addActor(image);
         return image;
@@ -171,6 +193,11 @@ public class TableView {
         for (int i = 0; i < cardSlots.size(); i++) {
             cardSlots.get(i).setBounds(getHandSlotX(i) - SLOT_OUTLINE, getHandRowY() - SLOT_OUTLINE,
                 cardWidth + SLOT_OUTLINE * 2, cardHeight + SLOT_OUTLINE * 2);
+        }
+        for (int i = 0; i < slotNumbers.size(); i++) { // sous l'emplacement, dans l'espace qui le sépare de la machine
+            Label number = slotNumbers.get(i);
+            number.setPosition(getHandSlotX(i) + (cardWidth - number.getWidth()) / 2f,
+                getHandRowY() - SLOT_OUTLINE - number.getHeight() - SLOT_NUMBER_GAP);
         }
 
         float dividerY = getDividerY();

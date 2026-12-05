@@ -11,6 +11,7 @@ import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.scenes.scene2d.ui.Image;
 import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable;
 import com.badlogic.gdx.utils.Disposable;
+import fr.astratime.lucky.input.KeyboardNavigation;
 import fr.astratime.lucky.LuckyGame;
 import fr.astratime.lucky.assets.HudTextures;
 import fr.astratime.lucky.assets.Palette;
@@ -103,8 +104,9 @@ public class PauseOverlay implements Disposable {
                     if (keycode == Input.Keys.ESCAPE) {
                         clickSound.play();
                         lexicon.hide();
+                        return true;
                     }
-                    return true;
+                    return !KeyboardNavigation.isNavigationKey(keycode); // le clavier va de bouton en bouton
                 }
                 if (keycode == Input.Keys.ESCAPE) {
                     clickSound.play();
