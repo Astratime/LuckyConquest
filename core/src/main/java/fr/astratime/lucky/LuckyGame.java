@@ -12,7 +12,9 @@ import fr.astratime.lucky.progress.GdxProfileStorage;
 import fr.astratime.lucky.progress.SaveSlots;
 import fr.astratime.lucky.progress.SecureProfileStorage;
 import fr.astratime.lucky.progress.PlayerProfile;
+import fr.astratime.lucky.screens.GameScreen;
 import fr.astratime.lucky.screens.MenuScreen;
+import fr.astratime.lucky.settings.AudioSettings;
 import fr.astratime.lucky.settings.ScreenMode;
 import fr.astratime.lucky.settings.ScreenModeSwitcher;
 
@@ -32,6 +34,8 @@ public class LuckyGame extends Game {
 
     /** Manette : pilote le pointeur sur tous les écrans (réglable dans Options > Accessibilité). */
     private fr.astratime.lucky.input.GamepadInput gamepad;
+    /** Clavier : les touches qu'un écran ne prend pas déplacent le cadre de la manette et cliquent (jeu sans souris). */
+    private fr.astratime.lucky.input.KeyboardNavigation keyboard;
 
     /** Les emplacements de sauvegarde. */
     private SaveSlots slots;
@@ -45,6 +49,9 @@ public class LuckyGame extends Game {
     private String saveNotice;
 
     /** Jeu sans réglage du mode d'affichage (plateformes sans fenêtre, tests). */
+    /** Réglages du son, pour la touche N qui coupe tout le son. */
+    private AudioSettings audio;
+
     public LuckyGame() {
         this(ScreenModeSwitcher.NONE);
     }
@@ -69,6 +76,7 @@ public class LuckyGame extends Game {
         batch = new SpriteBatch();
         fr.astratime.lucky.settings.VisualSettings visual = new fr.astratime.lucky.settings.VisualSettings();
         gamepad = new fr.astratime.lucky.input.GamepadInput(visual::isGamepadEnabled);
+        keyboard = new fr.astratime.lucky.input.KeyboardNavigation(gamepad);
         assets = new SharedAssets();
         Lang.load();
         if (tampered > 0) {
@@ -171,12 +179,20 @@ public class LuckyGame extends Game {
 
     /**
      * Lit la manette (qui agit sur l'écran actif comme la souris), délègue le rendu à
-     * l'écran actif (voir {@link Game#render()}), puis encadre l'élément choisi à la manette.
+     * l'écran actif (voir {@link Game#render()}), puis encadre l'élément choisi à la manette
+     * ou au clavier. La couche clavier est remise derrière l'écran s'il a changé de processeur.
      */
     @Override
     public void render() {
+        if (keyboard != null) keyboard.install();
         if (gamepad != null) gamepad.update(com.badlogic.gdx.Gdx.graphics.getDeltaTime());
+        // N coupe ou remet tout le son, sur tous les écrans (même place en AZERTY et QWERTY ; 2026-12-02)
+        if (com.badlogic.gdx.Gdx.input.isKeyJustPressed(com.badlogic.gdx.Input.Keys.N)) {
+            if (audio == null) audio = new AudioSettings();
+            audio.toggleMuted();
+        }
         super.render();
+        if (keyboard != null) keyboard.install();
         if (gamepad != null) gamepad.draw();
     }
 
@@ -193,6 +209,16 @@ public class LuckyGame extends Game {
         assets.dispose();
         batch.dispose();
         if (gamepad != null) gamepad.dispose();
+    }
+
+    /**
+     * La fenêtre du jeu est quittée ({@code focused} faux : réduite, ou une autre fenêtre active)
+     * ou retrouvée (Astra, 2026-12-02). Quittée : un combat se met en pause, et le son se coupe
+     * (sauf si l'option Audio le garde). Appelé par le lanceur, sur le fil du jeu.
+     */
+    public void onWindowFocus(boolean focused) {
+        AudioSettings.setInBackground(!focused);
+        if (!focused && getScreen() instanceof GameScreen combat) combat.pauseForLostFocus();
     }
 
     /** Passe la fenêtre du jeu en mode {@code mode} (choisi dans les options). */

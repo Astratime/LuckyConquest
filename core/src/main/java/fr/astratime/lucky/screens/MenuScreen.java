@@ -20,6 +20,7 @@ import com.badlogic.gdx.scenes.scene2d.ui.Image;
 import com.badlogic.gdx.scenes.scene2d.ui.Label;
 import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable;
 import com.badlogic.gdx.utils.ScreenUtils;
+import fr.astratime.lucky.input.KeyboardNavigation;
 import fr.astratime.lucky.GameVersion;
 import fr.astratime.lucky.LuckyGame;
 import fr.astratime.lucky.assets.EnemyTextures;
@@ -29,6 +30,10 @@ import fr.astratime.lucky.assets.Palette;
 import fr.astratime.lucky.assets.BackgroundMusic;
 import fr.astratime.lucky.assets.VolumeSound;
 import fr.astratime.lucky.i18n.Lang;
+import fr.astratime.lucky.entities.exploration.DungeonRun;
+import fr.astratime.lucky.entities.tower.CroupierRun;
+import fr.astratime.lucky.entities.tower.EndlessRun;
+import fr.astratime.lucky.progress.LastPlay;
 import fr.astratime.lucky.progress.PlayerProfile;
 import fr.astratime.lucky.progress.Bestiary;
 import fr.astratime.lucky.entities.enemy.EnemyKind;
@@ -311,7 +316,11 @@ public class MenuScreen extends ScreenAdapter {
      * Cinématique, Options, Retour (vers l'accueil), Quitter.
      */
     private void showMainPage() {
-        List<OptionsMenu.Entry> entries = new ArrayList<>(List.of(
+        List<OptionsMenu.Entry> entries = new ArrayList<>();
+        // Continuer (2026-12-02) : relance directement le dernier combat lancé, s'il est toujours ouvert.
+        LastPlay last = luckyGame.getProfile().getLastPlay();
+        if (last != null) entries.add(OptionsMenu.Entry.button(Lang.f("Continuer : {0}", last.label()), () -> onContinue(last)));
+        entries.addAll(List.of(
             OptionsMenu.Entry.button(Lang.t("Entraînement"), this::onPlay),
             OptionsMenu.Entry.button(Lang.t("Histoire"), this::onTower),
             OptionsMenu.Entry.button(Lang.t("Exploration"), () -> goTo(() -> new ExplorationScreen(luckyGame))),
@@ -430,7 +439,10 @@ public class MenuScreen extends ScreenAdapter {
     private void showTraining() {
         createBestiary();
         menu.setActive(false);
-        bestiary.showTraining(luckyGame.getProfile(), kind -> goTo(() -> new GameScreen(luckyGame, kind)),
+        bestiary.showTraining(luckyGame.getProfile(), kind -> {
+            luckyGame.getProfile().setLastPlay(LastPlay.training(kind));
+            goTo(() -> new GameScreen(luckyGame, kind));
+        },
             () -> { if (!leaving) menu.setActive(true); });
         toast.toFront();
         fade.toFront();
@@ -587,10 +599,28 @@ public class MenuScreen extends ScreenAdapter {
             showTraining();
             return;
         }
+        luckyGame.getProfile().setLastPlay(LastPlay.training(null));
         fadeOutThen(() -> {
             luckyGame.setScreen(new GameScreen(luckyGame));
             dispose();
         });
+    }
+
+    /** « Continuer » : relance le combat {@code last} (le Joueur Masqué peut encore surgir, comme depuis son écran). */
+    private void onContinue(LastPlay last) {
+        PlayerProfile profile = luckyGame.getProfile();
+        profile.setLastPlay(last);
+        switch (last.mode()) {
+            case EXPLORATION -> {
+                profile.setLastDungeon(last.dungeon(), last.hard());
+                DungeonRun run = ExplorationScreen.newRun(profile, last.dungeon(), last.hard());
+                goTo(() -> new GameScreen(luckyGame, run));
+            }
+            case HISTOIRE -> goTo(() -> new GameScreen(luckyGame, TowerScreen.newRun(profile, last.chapter(), last.hard())));
+            case SANS_FIN -> goTo(() -> new GameScreen(luckyGame, new EndlessRun()));
+            case CROUPIER -> goTo(() -> new GameScreen(luckyGame, new CroupierRun()));
+            case ENTRAINEMENT -> goTo(() -> last.enemy() == null ? new GameScreen(luckyGame) : new GameScreen(luckyGame, last.enemy()));
+        }
     }
 
     /** Fondu au noir puis écran des chapitres de la Tour des épreuves. */
@@ -689,20 +719,22 @@ public class MenuScreen extends ScreenAdapter {
             @Override
             public boolean keyDown(int keycode) {
                 if (leaving) return false;
-                if (guide.isActive()) return true; // le Croupier parle : le menu attend
+                if (guide.isActive()) return !KeyboardNavigation.isNavigationKey(keycode); // le Croupier parle : le menu attend (le cadre du clavier va à ses boutons)
                 if (achievements.isShown()) {
                     if (keycode == Input.Keys.ESCAPE) {
                         clickSound.play();
                         achievements.hide();
+                        return true;
                     }
-                    return true;
+                    return !KeyboardNavigation.isNavigationKey(keycode); // le clavier va de bouton en bouton
                 }
                 if (lexicon != null && lexicon.isShown()) {
                     if (keycode == Input.Keys.ESCAPE) {
                         clickSound.play();
                         lexicon.hide();
+                        return true;
                     }
-                    return true;
+                    return !KeyboardNavigation.isNavigationKey(keycode);
                 }
                 if (bestiary != null && bestiary.isShown()) {
                     if (keycode == Input.Keys.ESCAPE) {
@@ -711,8 +743,9 @@ public class MenuScreen extends ScreenAdapter {
                     } else if (bestiary.isTraining() && (keycode == Input.Keys.ENTER || keycode == Input.Keys.SPACE)) {
                         clickSound.play();
                         bestiary.fightSelected();
+                        return true;
                     }
-                    return true;
+                    return !KeyboardNavigation.isNavigationKey(keycode);
                 }
                 if (keycode == Input.Keys.ESCAPE && menu.hasCaption()) {
                     clickSound.play();

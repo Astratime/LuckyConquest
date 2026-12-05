@@ -113,6 +113,10 @@ public class PlayerProfile {
     static final String KEY_BINGOS        = "bingos";
     static final String KEY_STATS         = "stats";
     static final String KEY_HISTORY       = "history";
+    /** Dernier donjon d'Exploration où le joueur est entré : "DONJON", ou "DONJON#D" en difficile. */
+    static final String KEY_LAST_DUNGEON  = "lastDungeon";
+    /** Dernier combat lancé, tous modes confondus (voir {@link LastPlay}) : le bouton « Continuer » du menu. */
+    static final String KEY_LAST_PLAY     = "lastPlay";
     static final String KEY_ACHIEVEMENTS  = "achievements";
     static final String KEY_DECK_SLOTS    = "deckSlots";
     static final String KEY_DECK_SLOT     = "deckSlot";
@@ -599,6 +603,49 @@ public class PlayerProfile {
         storage.put(KEY_HISTORY, history.encode());
         storage.flush();
     }
+
+    /**
+     * Note le donjon où le joueur entre, pour rouvrir l'Exploration dessus depuis le menu
+     * (2026-12-02) ; rien en mode ADMIN.
+     */
+    public void setLastDungeon(Dungeon dungeon, boolean hard) {
+        if (admin) return;
+        storage.put(KEY_LAST_DUNGEON, dungeon.name() + (hard ? HARD_SUFFIX : ""));
+        setLastPlay(LastPlay.exploration(dungeon, hard));
+    }
+
+    /** Note le combat que le joueur lance (bouton « Continuer » du menu principal) ; rien en mode ADMIN. */
+    public void setLastPlay(LastPlay play) {
+        if (admin) return;
+        storage.put(KEY_LAST_PLAY, play.encode());
+        storage.flush();
+    }
+
+    /** @return le dernier combat lancé s'il peut encore être repris (mode, lieu ou chapitre ouverts), sinon {@code null}. */
+    public LastPlay getLastPlay() {
+        LastPlay play = LastPlay.decode(storage.get(KEY_LAST_PLAY));
+        return play != null && play.isOpen(this) ? play : null;
+    }
+
+    /** @return le dernier donjon d'Exploration où le joueur est entré, ou {@code null} s'il n'y en a pas. */
+    public Dungeon getLastDungeon() {
+        String value = storage.get(KEY_LAST_DUNGEON);
+        if (value == null || value.isEmpty()) return null;
+        String name = value.endsWith(HARD_SUFFIX) ? value.substring(0, value.length() - HARD_SUFFIX.length()) : value;
+        try {
+            return Dungeon.valueOf(name);
+        } catch (IllegalArgumentException unknown) {
+            return null;
+        }
+    }
+
+    /** @return {@code true} si le dernier donjon où le joueur est entré était en Exploration difficile. */
+    public boolean isLastDungeonHard() {
+        String value = storage.get(KEY_LAST_DUNGEON);
+        return value != null && value.endsWith(HARD_SUFFIX);
+    }
+
+    private static final String HARD_SUFFIX = "#D";
 
     /** @return {@code true} si le succès {@code achievement} est atteint (sa récompense versée). */
     public boolean isUnlocked(Achievement achievement) { return achievements.contains(achievement); }
