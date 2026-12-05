@@ -265,7 +265,8 @@ public final class BalanceSimulator {
             : List.of(args).contains("--rankplace") ? simulator.rankPlaceReport()
             : List.of(args).contains("--profiles") ? simulator.profilesReport()
             : List.of(args).contains("--progress") ? simulator.progressReport()
-            : List.of(args).contains("--endless") ? simulator.endlessReport()
+            : List.of(args).contains("--endless") ? ("enemies".equals(System.getProperty("lucky.what"))
+                ? simulator.endlessEnemiesReport() : simulator.endlessReport())
             : List.of(args).contains("--journey") ? simulator.journeyReport()
             : System.getProperty("lucky.histoire") != null ? simulator.storyReport(Paths.get(System.getProperty("lucky.histoire")))
             : System.getProperty("lucky.journal") != null ? simulator.journalReport(Paths.get(System.getProperty("lucky.journal")))
@@ -1336,6 +1337,61 @@ public final class BalanceSimulator {
         }
         Set<String> plus = new HashSet<>(gear.plus());
         return new Gear(gear.name() + " +paliers" + upTo, deck, reels, gear.buysAtStall(), gear.upgraded(), gear.smart(), plus);
+    }
+
+    /**
+     * Mode sans fin, ennemi par ennemi : {@code -Pendless -Pwhat=enemies} (-Plevels=10 -PrpRuns=40 -Pfloors=1). Pour chaque
+     * ennemi (et boss) de l'étage, combats seuls à PV pleins : victoires, tours, PV perdus par tour (en % des PV max),
+     * PV de l'ennemi enlevés par tour (en % de ses PV max), et défaite par K.O. ou par la limite de tours.
+     */
+    String endlessEnemiesReport() {
+        int runs = Integer.getInteger("lucky.rpRuns", 40);
+        Map<String, Gear> gears = legendGears();
+        int prestige = Integer.parseInt(System.getProperty("lucky.levels", "10").split(",")[0]);
+        int floor = Integer.parseInt(System.getProperty("lucky.floors", "1").split(",")[0]);
+        List<EnemyKind> kinds = new ArrayList<>(fr.astratime.lucky.entities.tower.EndlessRun.ENEMIES);
+        kinds.addAll(fr.astratime.lucky.entities.tower.EndlessRun.BOSSES);
+        List<String> lines = Collections.synchronizedList(new ArrayList<>());
+        List<Runnable> jobs = new ArrayList<>();
+        for (EnemyKind kind : kinds) {
+            jobs.add(() -> {
+                boolean boss = fr.astratime.lucky.entities.tower.EndlessRun.BOSSES.contains(kind);
+                int f = boss ? Math.max(5, (floor + 4) / 5 * 5) : floor;
+                double wins = 0, turns = 0, lost = 0, dealt = 0, timeouts = 0, n = 0, t = 0;
+                for (Gear gear : gears.values()) {
+                    Random random = new Random(SEED);
+                    GameController game = controller(Rank.bonusAt(Rank.LEGENDE, prestige), gear);
+                    game.setPlaceRule(fr.astratime.lucky.entities.exploration.PlaceRule.NONE);
+                    game.setBonusGameChance(fr.astratime.lucky.entities.BonusGame.TOWER_TRIGGER_CHANCE);
+                    game.setDifficulty(fr.astratime.lucky.entities.enemy.Difficulty.endless(f));
+                    for (int run = 0; run < runs; run++) {
+                        game.getPot().take();
+                        game.restart(kind);
+                        int turn = 0;
+                        for (; turn < sizes.maxTurns() && !isOver(game.getGameState()); turn++) {
+                            Player player = game.getGameState().getPlayer();
+                            fr.astratime.lucky.entities.Enemy enemy = game.getGameState().getEnemy();
+                            int hp = player.getHp();
+                            long ehp = enemy.getHp();
+                            playSmartTurn(game, random, boss);
+                            lost += Math.max(0, hp - player.getHp()) / (double) player.getMaxHp();
+                            dealt += Math.max(0, ehp - enemy.getHp()) / (double) enemy.getMaxHp();
+                            t++;
+                        }
+                        turns += turn;
+                        n++;
+                        if (game.getGameState().getEnemy().isDefeated()) wins++;
+                        else if (!game.getGameState().getPlayer().isDefeated()) timeouts++;
+                    }
+                }
+                lines.add(String.format(Locale.ROOT, "%s\t%s\tétage %d\tvictoires %.0f%%\ttours %.1f\tPV perdus/tour %.1f%%\t"
+                        + "PV ennemi/tour %.1f%%\tlimite de tours %.0f%%", kind.name(), boss ? "boss" : "-", f, 100 * wins / n,
+                    turns / n, 100 * lost / t, 100 * dealt / t, 100 * timeouts / n));
+            });
+        }
+        runJobs(jobs);
+        Collections.sort(lines);
+        return "maxTours " + sizes.maxTurns() + "\n" + String.join("\n", lines) + "\n";
     }
 
     /**
