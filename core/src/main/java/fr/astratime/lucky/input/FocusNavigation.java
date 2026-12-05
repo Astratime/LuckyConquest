@@ -94,6 +94,44 @@ public final class FocusNavigation {
         return best;
     }
 
+    /**
+     * Ordre de lecture pour Tab : de haut en bas par rangées (deux éléments dont les centres
+     * sont à moins d'une demi-hauteur l'un de l'autre sont sur la même rangée), puis de gauche à droite.
+     *
+     * @param current    la place de l'élément actuel dans {@code candidates}, ou -1
+     * @param candidates les éléments cliquables de l'écran
+     * @param forward    {@code true} : le suivant (Tab), {@code false} : le précédent (Maj + Tab)
+     * @return la place de l'élément suivant (en boucle), ou -1 si la liste est vide
+     */
+    public static int next(int current, List<Rectangle> candidates, boolean forward) {
+        int n = candidates.size();
+        if (n == 0) return -1;
+        Integer[] order = new Integer[n];
+        for (int i = 0; i < n; i++) order[i] = i;
+        // rangées : du plus haut au plus bas, un élément rejoint la rangée en cours s'il est assez proche de son premier
+        java.util.Arrays.sort(order, (a, b) -> Float.compare(centerY(candidates.get(b)), centerY(candidates.get(a))));
+        int[] row = new int[n];
+        int rowId = -1;
+        float rowY = 0f, rowHalf = 0f;
+        for (int k = 0; k < n; k++) {
+            Rectangle r = candidates.get(order[k]);
+            if (rowId < 0 || rowY - centerY(r) > Math.max(rowHalf, MIN_ALONG)) {
+                rowId++;
+                rowY = centerY(r);
+                rowHalf = r.height / 2f;
+            }
+            row[order[k]] = rowId;
+        }
+        java.util.Arrays.sort(order, (a, b) -> row[a] != row[b] ? Integer.compare(row[a], row[b])
+            : Float.compare(candidates.get(a).x + candidates.get(a).width / 2f, candidates.get(b).x + candidates.get(b).width / 2f));
+        int at = -1;
+        for (int k = 0; k < n; k++) if (order[k] == current) at = k;
+        if (at < 0) return order[forward ? 0 : n - 1];
+        return order[(at + (forward ? 1 : n - 1)) % n];
+    }
+
+    private static float centerY(Rectangle r) { return r.y + r.height / 2f; }
+
     private static boolean overlaps(float a0, float a1, float b0, float b1) {
         return a0 < b1 && b0 < a1;
     }

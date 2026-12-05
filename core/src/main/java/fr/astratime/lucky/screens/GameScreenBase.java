@@ -415,6 +415,7 @@ abstract class GameScreenBase extends ScreenAdapter {
         confetti   = new Confetti(new TextureRegion(hudTextures.pixel), sounds.confettiPop, sounds.confettiRain);
         Fireworks.Sounds fireworkSounds = new Fireworks.Sounds(sounds.fireworkLaunch, sounds.fireworkBurst);
         table      = new TableView(playArea, tableTextures, CARD_WIDTH, CARD_HEIGHT);
+        table.showSlotNumbers(pileFont); // touches 1 à 8 des emplacements de la main
         tableLayer = new ProjectedLayer(projection, table::drawOpaqueMask);
         enemyReelsStand = new Billboard(projection, BADGE_TILT,
             () -> new Vector2(playArea.getCenterX(), table.getEnemyReelWindow().y));
@@ -876,10 +877,15 @@ abstract class GameScreenBase extends ScreenAdapter {
             (gapBottom + gapTop) / 2f - shopIcon.getHeight() / 2f);
     }
 
-    /** @return la place dans la main (0 à 8) de la touche 1 à 9 (rangée du haut ou pavé numérique), sinon -1. */
+    /**
+     * @return l'emplacement de carte (0 à 7) de la touche 1 à 8, sinon -1. La rangée du haut
+     *         compte à sa place sur le clavier : sur un AZERTY, la touche « & 1 » donne 1 sans Maj
+     *         (et Maj + chiffre ouvre la fiche de la carte) ; le pavé numérique marche aussi.
+     */
     static int cardKey(int keycode) {
-        if (keycode >= Input.Keys.NUM_1 && keycode <= Input.Keys.NUM_9) return keycode - Input.Keys.NUM_1;
-        if (keycode >= Input.Keys.NUMPAD_1 && keycode <= Input.Keys.NUMPAD_9) return keycode - Input.Keys.NUMPAD_1;
+        int slots = fr.astratime.lucky.entities.Player.MAX_HAND_SIZE;
+        if (keycode >= Input.Keys.NUM_1 && keycode < Input.Keys.NUM_1 + slots) return keycode - Input.Keys.NUM_1;
+        if (keycode >= Input.Keys.NUMPAD_1 && keycode < Input.Keys.NUMPAD_1 + slots) return keycode - Input.Keys.NUMPAD_1;
         return -1;
     }
 

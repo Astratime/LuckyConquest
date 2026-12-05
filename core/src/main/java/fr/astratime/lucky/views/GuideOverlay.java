@@ -46,7 +46,7 @@ import java.util.function.Supplier;
  * </ul>
  * Le bouton « Passer », s'il y en a un, reste en haut à droite.
  */
-public class GuideOverlay extends Group implements Disposable {
+public class GuideOverlay extends Group implements Disposable, fr.astratime.lucky.input.KeyboardNavigation.EnterTarget {
 
     /** La réplique s'écrit à cette vitesse (lettres par seconde). */
     private static final float LETTERS     = 55f;
@@ -244,6 +244,21 @@ public class GuideOverlay extends Group implements Disposable {
         text.setWidth(TEXT_WIDTH);
         text.invalidate();
         return text.getPrefHeight();
+    }
+
+    /**
+     * Clavier : Entrée ou Espace font comme un clic sur la bulle quand le Croupier attend un
+     * clic (ou finit d'écrire). Une réplique à boutons attend qu'on en choisisse un (Tab, Entrée).
+     */
+    @Override
+    public boolean onEnter() {
+        if (step == null || !isVisible()) return false;
+        boolean clickStep = step.done == null && step.buttons.isEmpty();
+        if (typed < step.text.length() || clickStep) {
+            onClick();
+            return true;
+        }
+        return false;
     }
 
     /** Un clic : la réplique s'écrit d'un coup, ou (déjà écrite) le Croupier passe à la suivante. */
