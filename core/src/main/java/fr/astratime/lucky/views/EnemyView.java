@@ -222,13 +222,13 @@ public class EnemyView implements Disposable {
             line(text, Lang.f("Force {0} : attaques, défense et effets", kind.powerText(current.getDifficulty())));
         }
         line(text, Lang.f("Défense : {0}", shownDefense()));
-        line(text, Lang.f("Rouleaux : {0}", kind.describeReels(current.getPhase())));
+        line(text, Lang.f("Rouleaux : {0}", kind.describeReels(current.getPhase(), current.getDifficulty())));
         if (current.isGolden()) {
             line(text, Lang.f("Ennemi doré : PV x{0} et un rouleau de plus ({1} au lieu de {2})", Enemy.GOLDEN_HP_FACTOR,
                 current.getReelCount(), current.getReelCount() - Enemy.GOLDEN_EXTRA_REELS));
         }
         if (kind.hasPhaseTwo() && current.getPhase() < 2) {
-            line(text, Lang.f("Sous la moitié de ses PV : {0}", kind.describeReels(2)));
+            line(text, Lang.f("Sous la moitié de ses PV : {0}", kind.describeReels(2, current.getDifficulty())));
         }
         if (kind.kingPhaseSymbol() != null) {
             line(text, current.getPhase() < 2

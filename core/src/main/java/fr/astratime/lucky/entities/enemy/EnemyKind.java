@@ -1387,6 +1387,15 @@ public enum EnemyKind {
     public static final int ENDLESS_START_PERCENT = 125, ENDLESS_STEP_PERCENT = 10;
     /** Coût d'un tirage dans le mode sans fin : celui du chapitre 6. */
     public static final int ENDLESS_SPIN_COST = 5_000;
+    /**
+     * Mode sans fin (Astra, 2026-12-05 : ses ennemis, très défensifs, ne faisaient presque pas de dégâts et les combats
+     * duraient trop) : leurs coups x{@value}, ...
+     */
+    public static final int ENDLESS_DAMAGE_FACTOR = 2;
+    /** ... leurs symboles qui frappent sortent x{@value} plus souvent ({@link EnemySymbol#isStrike()}), ... */
+    public static final int ENDLESS_STRIKE_WEIGHT = 2;
+    /** ... et un ennemi sans symbole qui frappe (le Miroir) reçoit une Épée, de poids la moitié de ses autres rouleaux. */
+    public static final int ENDLESS_ADDED_SWORD_PERCENT = 50;
     /** PV de base d'un ennemi et d'un boss du mode sans fin, avant l'étage (chapitre 6 difficile : boss 500 M). */
     static final long ENDLESS_ENEMY_HP = 250_000_000L, ENDLESS_BOSS_HP = 500_000_000L; // x0,05 (Puissance, 2026-11-18)
     /**
@@ -1701,6 +1710,7 @@ public enum EnemyKind {
         int percent = hard.hard() && isTower() ? TOWER_LATE_DAMAGE : damagePercent();
         double factor = HardExploration.applies(this, hard) ? HardExploration.attackFactor(Place.of(this)) : 1;
         double scaled = percent * drainScale(hard) / 100.0; // drain de vie relatif : les ennemis frappent moins fort
+        if (hard.isEndless()) factor *= ENDLESS_DAMAGE_FACTOR; // Astra 2026-12-05 : ils frappaient trop peu
         if (scaled == 100 && factor == 1) return empowered;
         return (int) Math.min(Integer.MAX_VALUE, Math.round(empowered * scaled / 100 * factor));
     }
@@ -1892,6 +1902,30 @@ public enum EnemyKind {
         return Collections.unmodifiableMap(spin);
     }
 
+    /**
+     * @return les poids de ses rouleaux dans la phase {@code phase}, avec la difficulté {@code hard} : en mode sans fin,
+     *         ses symboles qui frappent sortent plus souvent, et il reçoit une Épée s'il n'en a aucun
+     */
+    public Map<EnemySymbol, Integer> getSpinWeights(int phase, Difficulty hard) {
+        Map<EnemySymbol, Integer> weights = getSpinWeights(phase);
+        return hard != null && hard.isEndless() ? endlessWeights(weights) : weights;
+    }
+
+    /** @return les poids {@code weights} du mode sans fin (voir {@link #ENDLESS_STRIKE_WEIGHT}). */
+    static Map<EnemySymbol, Integer> endlessWeights(Map<EnemySymbol, Integer> weights) {
+        Map<EnemySymbol, Integer> endless = new LinkedHashMap<>();
+        boolean strikes = false;
+        int total = 0;
+        for (Map.Entry<EnemySymbol, Integer> entry : weights.entrySet()) {
+            boolean strike = entry.getKey().isStrike();
+            strikes |= strike;
+            total += entry.getValue();
+            endless.put(entry.getKey(), strike ? entry.getValue() * ENDLESS_STRIKE_WEIGHT : entry.getValue());
+        }
+        if (!strikes) endless.put(EnemySymbol.SWORD, Math.max(1, total * ENDLESS_ADDED_SWORD_PERCENT / 100));
+        return Collections.unmodifiableMap(endless);
+    }
+
     /** @return {@code true} si ses Potions reforment aussi sa défense (le Croupier en chef). */
     public boolean potionShields() { return has(EnemyTrait.SHIELDING_POTIONS); }
 
@@ -2022,7 +2056,12 @@ public enum EnemyKind {
 
     /** @return comme {@link #describeReels()}, pour la phase {@code phase}. */
     public String describeReels(int phase) {
-        Map<EnemySymbol, Integer> weights = getSpinWeights(phase);
+        return describeReels(phase, Difficulty.NORMAL);
+    }
+
+    /** @return comme {@link #describeReels()}, pour la phase {@code phase} et la difficulté {@code hard}. */
+    public String describeReels(int phase, Difficulty hard) {
+        Map<EnemySymbol, Integer> weights = getSpinWeights(phase, hard);
         List<String> parts = new ArrayList<>();
         int total = weights.values().stream().mapToInt(Integer::intValue).sum();
         for (Map.Entry<EnemySymbol, Integer> entry : weights.entrySet()) {
