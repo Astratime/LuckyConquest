@@ -349,6 +349,6 @@ public final class Lexicon {
                 + "{0}. La touche du numéro joue la carte posée dessus, Maj + numéro ouvre sa fiche. Une carte garde sa "
                 + "place quand une autre est jouée.", fr.astratime.lucky.entities.Player.MAX_HAND_SIZE)),
             term(Lang.t("Raccourcis du combat"), Lang.t("Espace ou F lance la machine, M change la Mise, B ouvre "
-                + "l'échoppe, J le journal du combat."))));
+                + "l'échoppe, J le journal du combat, T trie la main (par enseigne, puis par valeur)."))));
     }
 }
