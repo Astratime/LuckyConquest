@@ -89,8 +89,8 @@ public class HandView {
         Card card = cardOf.get(cardImage);
         String reason = blockedReason.apply(card);
         String text = reason == null ? card.getDescription() : card.getDescription() + "\n\n" + reason;
-        int key = images.indexOf(cardImage) + 1;
-        if (key >= 1 && key <= 9) text += "\n" + Lang.f("Touche {0}.", key);
+        int key = slotOf(cardImage) + 1;
+        if (key >= 1) text += "\n" + Lang.f("Touche {0}.", key);
         Vector2 pos = cardImage.localToStageCoordinates(new Vector2(0, cardHeight + TOOLTIP_GAP));
         tooltip.show(card.getName(), text, pos.x, pos.y);
     }
@@ -113,8 +113,14 @@ public class HandView {
     private final CardClickListener   clickListener;
 
     private final Group       group  = new Group();
-    /** Images des cartes de la main (non jouées), dans l'ordre d'affichage. */
+    /** Images des cartes de la main (non jouées), dans l'ordre d'affichage (de gauche à droite). */
     private final List<Image> images = new ArrayList<>();
+    /**
+     * Emplacement de la table (0 à gauche) de chaque carte de la main. Une carte garde son
+     * emplacement jusqu'à ce qu'elle quitte la main : jouer une carte ne déplace pas les
+     * autres, si bien que la touche de chaque emplacement (1 à 8) désigne toujours la même carte.
+     */
+    private final Map<Image, Integer> slotOf = new HashMap<>();
     /** Appelé au clic droit sur une carte : afficher sa fiche. */
     private Consumer<Card> onInspect;
 
@@ -174,6 +180,7 @@ public class HandView {
             cardImage.setVisible(false); // révélée seulement à la fin de son animation de distribution
             newImages.add(cardImage);
         }
+        assignSlots(newImages);
         layout(true);
         refreshBlocked();
         dealAnimator.deal(newImages, piles.deck().getTopX(), piles.deck().getTopY());
@@ -208,6 +215,7 @@ public class HandView {
             Vector2 cardCenter = cardImage.localToStageCoordinates(new Vector2(cardWidth / 2f, cardHeight / 2f));
             cardOf.remove(cardImage);
             images.remove(cardImage);
+            slotOf.remove(cardImage);
             hiddenImages.remove(cardImage);
             detach(cardImage);
             tooltip.hide();
@@ -289,6 +297,7 @@ public class HandView {
         toHide = Set.of(); // une carte qui surgit (achat, Arc-en-ciel) se voit, même sous l'Aveuglement
         CardImage cardImage = createImage(card);
         toHide = wasHidden;
+        assignSlots(List.of(cardImage));
         cardImage.setVisible(false); // placée directement sur son emplacement, sans glisser
         layout(true);
         cardImage.setVisible(true);
@@ -305,6 +314,7 @@ public class HandView {
         discardAnimator.discardFromTable(new ArrayList<>(images),
             piles.discard().getTopX(), piles.discard().getTopY(), this::onCardLandedInDiscard);
         images.clear();
+        slotOf.clear();
         cardOf.clear();
         hiddenImages.clear();
         toHide = Set.of();
@@ -318,6 +328,7 @@ public class HandView {
     public void clear() {
         dealAnimator.cancel();
         images.clear();
+        slotOf.clear();
         cardOf.clear();
         hiddenImages.clear();
         toHide = Set.of();
@@ -331,20 +342,67 @@ public class HandView {
     }
 
     /**
-     * Pose les cartes de la main sur les emplacements de la table, centrées dans
-     * la rangée (une main impaire est décalée d'un demi-emplacement vers la
-     * gauche). Avec {@code animate}, les cartes déjà révélées glissent vers leur
-     * nouvelle place ; les autres (en cours de distribution) y sont placées
-     * directement.
+     * Donne un emplacement libre à chacune des cartes qui arrivent dans la main. Sur une
+     * table vide, elles sont centrées dans la rangée (une main impaire est décalée d'un
+     * demi-emplacement vers la gauche) ; sinon chacune prend l'emplacement libre le plus
+     * proche du centre. Les cartes déjà posées ne bougent pas.
+     */
+    private void assignSlots(List<? extends Image> arriving) {
+        boolean[] taken = new boolean[Player.MAX_HAND_SIZE];
+        for (Map.Entry<Image, Integer> e : slotOf.entrySet()) {
+            if (!arriving.contains(e.getKey())) taken[e.getValue()] = true;
+        }
+        List<Integer> free = freeSlots(taken, arriving.size());
+        for (int i = 0; i < arriving.size(); i++) {
+            if (i < free.size()) slotOf.put(arriving.get(i), free.get(i));
+        }
+        images.sort(java.util.Comparator.comparingInt(image -> slotOf.getOrDefault(image, Player.MAX_HAND_SIZE)));
+    }
+
+    /**
+     * @param taken emplacements déjà occupés
+     * @param count nombre de cartes à poser
+     * @return les emplacements où poser {@code count} cartes, de gauche à droite : un bloc
+     *         centré si la rangée est vide, sinon les emplacements libres les plus proches du centre
+     */
+    static List<Integer> freeSlots(boolean[] taken, int count) {
+        int slots = taken.length;
+        boolean empty = true;
+        for (boolean t : taken) empty &= !t;
+        List<Integer> result = new ArrayList<>();
+        if (empty) {
+            int first = Math.max(0, (slots - count) / 2);
+            for (int i = first; i < Math.min(slots, first + count); i++) result.add(i);
+            return result;
+        }
+        List<Integer> free = new ArrayList<>();
+        for (int i = 0; i < slots; i++) if (!taken[i]) free.add(i);
+        // le plus près du centre d'abord (à égalité, celui de gauche)
+        free.sort(java.util.Comparator.comparingDouble((Integer i) -> Math.abs(i + 0.5 - slots / 2.0)).thenComparingInt(i -> i));
+        result.addAll(free.subList(0, Math.min(count, free.size())));
+        result.sort(null);
+        return result;
+    }
+
+    /** @return l'emplacement (0 à gauche) de cette carte de la main, ou -1. */
+    private int slotOf(Image image) {
+        Integer slot = slotOf.get(image);
+        return slot == null ? -1 : slot;
+    }
+
+    /**
+     * Pose chaque carte de la main sur son emplacement de la table. Avec {@code animate},
+     * les cartes déjà révélées glissent vers leur place ; les autres (en cours de
+     * distribution) y sont placées directement.
      */
     public void layout(boolean animate) {
         int count     = images.size();
-        int firstSlot = Math.max(0, (Player.MAX_HAND_SIZE - count) / 2);
         float y       = table.getHandRowY();
 
         for (int i = 0; i < count; i++) {
             Image cardImage = images.get(i);
-            float x = table.getHandSlotX(firstSlot + i);
+            int slot = slotOf(cardImage);
+            float x = table.getHandSlotX(slot >= 0 ? slot : i);
             cardImage.clearActions();
             if (animate && cardImage.isVisible()) {
                 cardImage.addAction(Actions.moveTo(x, y, MOVE_DURATION, Interpolation.pow2Out));
@@ -422,6 +480,7 @@ public class HandView {
         if (hoverListener != null) hoverListener.accept(null);
         Card card = cardOf.remove(cardImage);
         images.remove(cardImage);
+        slotOf.remove(cardImage);
         hiddenImages.remove(cardImage);
         detach(cardImage);
         tooltip.hide();
@@ -429,16 +488,82 @@ public class HandView {
     }
 
     /**
-     * Touches 1 à 9 : joue la carte à la place {@code index} de la main (0 : la plus
-     * à gauche), comme un clic.
+     * Touches 1 à 8 : joue la carte posée sur l'emplacement {@code slot} de la table
+     * (0 : le plus à gauche), comme un clic.
      *
-     * @return {@code false} si la main est bloquée ou s'il n'y a pas de carte à cette place
+     * @return {@code false} si la main est bloquée ou si cet emplacement est vide
      */
-    public boolean playAt(int index) {
-        if (locked || group.getTouchable() == Touchable.disabled || index < 0 || index >= images.size()) return false;
-        if (!(images.get(index) instanceof CardImage cardImage)) return false;
+    public boolean playAt(int slot) {
+        if (locked || group.getTouchable() == Touchable.disabled) return false;
+        CardImage cardImage = imageAt(slot);
+        if (cardImage == null) return false;
         play(cardImage, cardImage.localToStageCoordinates(new Vector2(cardWidth / 2f, cardHeight / 2f)));
         return true;
+    }
+
+    /**
+     * Maj + touche 1 à 8 : ouvre la fiche de la carte de cet emplacement (comme un clic droit).
+     *
+     * @return {@code false} s'il n'y a pas de carte visible à cet emplacement
+     */
+    public boolean inspectAt(int slot) {
+        CardImage cardImage = imageAt(slot);
+        if (cardImage == null || hiddenImages.contains(cardImage) || onInspect == null) return false;
+        tooltip.hide();
+        onInspect.accept(cardOf.get(cardImage));
+        return true;
+    }
+
+    /** Ordre de tri de la main (2026-12-02) : par enseigne puis valeur, ou par valeur puis enseigne. */
+    public enum HandSort { SUIT, RANK }
+
+    /**
+     * Range la main : les cartes gardent les emplacements occupés, mais y sont reposées dans
+     * l'ordre {@code by}, de gauche à droite (l'As après le Roi). Les cartes sans enseigne ou sans rang vont à droite.
+     *
+     * @return {@code false} si la main est bloquée ou déjà dans cet ordre
+     */
+    public boolean sort(HandSort by) {
+        if (locked || group.getTouchable() == Touchable.disabled || images.size() < 2) return false;
+        List<Image> inHand = new ArrayList<>();
+        List<Integer> slots = new ArrayList<>();
+        for (Image image : images) {
+            if (!(image instanceof CardImage) || !image.isVisible() || !slotOf.containsKey(image)) return false;
+            inHand.add(image);
+            slots.add(slotOf.get(image));
+        }
+        slots.sort(null);
+        List<Image> sorted = new ArrayList<>(inHand);
+        sorted.sort((a, b) -> handOrder(by).compare(cardOf.get(a), cardOf.get(b)));
+        boolean changed = false;
+        for (int i = 0; i < sorted.size(); i++) {
+            Integer before = slotOf.put(sorted.get(i), slots.get(i));
+            changed |= !slots.get(i).equals(before);
+        }
+        if (!changed) return false;
+        images.sort(java.util.Comparator.comparingInt(image -> slotOf.getOrDefault(image, Player.MAX_HAND_SIZE)));
+        tooltip.hide();
+        layout(true);
+        return true;
+    }
+
+    /** @return l'ordre des cartes pour {@link #sort(HandSort)}. */
+    static java.util.Comparator<Card> handOrder(HandSort by) {
+        java.util.Comparator<Card> suit = java.util.Comparator.comparing(Card::getSuit,
+            java.util.Comparator.nullsLast(java.util.Comparator.naturalOrder()));
+        // l'As (rang 1) se range après le Roi ; une carte sans rang va tout à droite
+        java.util.Comparator<Card> rank = java.util.Comparator.comparingInt(
+            card -> card.getRank() == 1 ? 14 : card.getRank() > 0 ? card.getRank() : Integer.MAX_VALUE);
+        java.util.Comparator<Card> first = by == HandSort.SUIT ? suit.thenComparing(rank) : rank.thenComparing(suit);
+        return first.thenComparing(Card::getName);
+    }
+
+    /** @return l'image de la carte posée sur l'emplacement {@code slot}, ou {@code null} */
+    private CardImage imageAt(int slot) {
+        for (Image image : images) {
+            if (slotOf(image) == slot && image instanceof CardImage cardImage && image.isVisible()) return cardImage;
+        }
+        return null;
     }
 
     /**

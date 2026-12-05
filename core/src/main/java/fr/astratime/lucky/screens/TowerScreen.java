@@ -19,6 +19,7 @@ import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable;
 import com.badlogic.gdx.utils.Align;
 import fr.astratime.lucky.LuckyGame;
 import fr.astratime.lucky.i18n.Lang;
+import fr.astratime.lucky.progress.LastPlay;
 import fr.astratime.lucky.progress.PlayerProfile;
 import fr.astratime.lucky.assets.EnemyTextures;
 import fr.astratime.lucky.assets.Fonts;
@@ -383,10 +384,12 @@ public class TowerScreen extends CasinoMenuScreen {
         if (leaving || !isRowOpen(selected)) return;
         if (selected == ENDLESS_ROW) {
             int start = EndlessRun.startAfter(endlessCheckpoint);
+            luckyGame.getProfile().setLastPlay(LastPlay.endless());
             goTo(() -> new GameScreen(luckyGame, new EndlessRun(start)));
             return;
         }
         if (selected == CROUPIER_ROW) {
+            luckyGame.getProfile().setLastPlay(LastPlay.croupier());
             goTo(() -> new GameScreen(luckyGame, new CroupierRun()));
             return;
         }
@@ -394,9 +397,14 @@ public class TowerScreen extends CasinoMenuScreen {
         if (!isOpen(chapter)) return;
         boolean admin = luckyGame.getProfile().isAdmin() && fight > 0;
         int chosen = fight;
+        luckyGame.getProfile().setLastPlay(LastPlay.story(chapter, hard));
         goTo(() -> new GameScreen(luckyGame,
-            admin ? TowerRun.startingAt(chapter, hard, chosen)
-                : new TowerRun(chapter, hard).withRival(!luckyGame.getProfile().hasDefeated(EnemyKind.RIVAL_HISTOIRE))));
+            admin ? TowerRun.startingAt(chapter, hard, chosen) : newRun(luckyGame.getProfile(), chapter, hard)));
+    }
+
+    /** @return le chapitre {@code chapter} hors mode ADMIN (aussi pour le bouton « Continuer » du menu). */
+    public static TowerRun newRun(PlayerProfile profile, Chapter chapter, boolean hard) {
+        return new TowerRun(chapter, hard).withRival(!profile.hasDefeated(EnemyKind.RIVAL_HISTOIRE));
     }
 
     /** Mode ADMIN : passe au combat suivant du chapitre (après le boss, revient au premier). */
