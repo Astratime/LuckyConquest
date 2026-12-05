@@ -5,12 +5,16 @@ import fr.astratime.lucky.i18n.Lang;
 /**
  * Vitesse des animations du combat (réglage des Options) : les tirages, les
  * cartes, les Bingos et le tour de l'ennemi passent 1,5 ou 2 fois plus vite.
- * Les cinématiques accompagnées de leur musique restent à leur vitesse.
+ * Les cinématiques accompagnées de leur musique restent à leur vitesse. Maj maintenue
+ * accélère à {@link #FAST_FORWARD} le temps de l'appui.
  */
 public enum AnimationSpeed {
     X1(1f, "1"),
     X1_5(1.5f, "1.5"),
     X2(2f, "2");
+
+    /** Vitesse tant que Maj est maintenue en combat, quel que soit le réglage (2026-12-02). */
+    public static final float FAST_FORWARD = 3f;
 
     private final float  factor;
     private final String number;

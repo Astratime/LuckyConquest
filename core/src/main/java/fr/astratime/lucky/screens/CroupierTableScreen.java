@@ -42,6 +42,7 @@ import fr.astratime.lucky.progress.PlayerProfile;
 import fr.astratime.lucky.progress.Money;
 import fr.astratime.lucky.progress.Rank;
 import fr.astratime.lucky.progress.TableSort;
+import fr.astratime.lucky.assets.EnemyTextures;
 import fr.astratime.lucky.views.GuideOverlay;
 import fr.astratime.lucky.views.SidePanel;
 import fr.astratime.lucky.views.Tooltip;
@@ -124,6 +125,9 @@ public class CroupierTableScreen extends CasinoMenuScreen {
     private final MachineDraft    machineDraft;
     /** Première visite : le Croupier présente l'écran. */
     private final FirstVisitGuide firstVisit;
+    /** Le Croupier prévient avant de quitter la table avec des changements non enregistrés (2026-12-02). */
+    private final Texture         croupierPortrait = EnemyTextures.newCroupierPortrait();
+    private final GuideOverlay    leaveGuide;
     private final CardTextures    cardTextures = assets.cardTextures();
     private final Tooltip         tooltip = new Tooltip(hud);
     private final Sound           dealSound;
@@ -351,6 +355,8 @@ public class CroupierTableScreen extends CasinoMenuScreen {
         layout();
         showTab(Tab.DECK);
         firstVisit = new FirstVisitGuide(stage, hud, clickSound, profile, PlayerProfile.GUIDE_TABLE, this::guideSteps);
+        leaveGuide = new GuideOverlay(hud, croupierPortrait);
+        stage.addActor(leaveGuide);
         fade.toFront();
     }
 
@@ -1191,10 +1197,50 @@ public class CroupierTableScreen extends CasinoMenuScreen {
         leaveTo(() -> new MenuScreen(luckyGame));
     }
 
-    /** Retour au menu principal, sans enregistrer. */
+    /**
+     * Retour au menu principal, sans enregistrer. S'il y a des changements, le Croupier
+     * prévient d'abord (Astra, 2026-12-02) : enregistrer, partir quand même, ou rester.
+     */
     @Override
     protected void onBack() {
-        leaveTo(() -> new MenuScreen(luckyGame));
+        if (leaving) return;
+        if (!hasUnsavedChanges()) {
+            leaveTo(() -> new MenuScreen(luckyGame));
+            return;
+        }
+        boolean savable = canSave();
+        String text = savable
+            ? Lang.t("Tu pars sans enregistrer. Tes changements de deck, de machine, de rang ou de Prestige seront perdus.")
+            : Lang.t("Tu pars sans enregistrer. Ton deck ou ta machine n'est pas complet : tes changements seront perdus.");
+        List<TextButton> choices = new ArrayList<>();
+        if (savable) choices.add(buttons.createAction(Lang.t("Enregistrer"), clickSound, () -> {
+            leaveGuide.stop();
+            onSave();
+        }));
+        choices.add(buttons.create(Lang.t("Partir sans enregistrer"), clickSound, () -> {
+            leaveGuide.stop();
+            leaveTo(() -> new MenuScreen(luckyGame));
+        }));
+        choices.add(buttons.create(Lang.t("Rester"), clickSound, leaveGuide::stop));
+        tooltip.hide();
+        leaveGuide.toFront();
+        leaveGuide.play(List.of(GuideOverlay.Step.say(text).buttons(choices.toArray(new TextButton[0]))), null);
+    }
+
+    /** {@code true} si le deck, la machine, le rang ou le Prestige diffèrent de ce qui est enregistré. */
+    private boolean hasUnsavedChanges() {
+        Map<String, Integer> savedDeck = !profile.isAdmin() && profile.isDeckSlotUsed(editingSlot)
+            ? profile.getDeckInSlot(editingSlot) : profile.getDeck();
+        return !draft.getCopies().equals(savedDeck)
+            || (!profile.isAdmin() && editingSlot != profile.getDeckSlot())
+            || !machineDraft.getReels().equals(profile.getMachine())
+            || chosenRank != profile.getActiveRank()
+            || chosenPrestige != profile.getActivePrestige();
+    }
+
+    /** {@code true} si « Enregistrer » marcherait : deck et machine complets et valides. */
+    private boolean canSave() {
+        return draft.isComplete() && machineDraft.isComplete() && profile.deckProblem(draft.getCopies()) == null;
     }
 
     private void leaveTo(Supplier<Screen> next) {
@@ -1302,7 +1348,8 @@ public class CroupierTableScreen extends CasinoMenuScreen {
     protected boolean onKey(int keycode) {
         if (keycode != Input.Keys.ESCAPE) return false;
         clickSound.play();
-        if (upgradeOverlay.isShown()) upgradeOverlay.hide();
+        if (leaveGuide.isActive()) leaveGuide.stop();
+        else if (upgradeOverlay.isShown()) upgradeOverlay.hide();
         else onBack();
         return true;
     }
@@ -1319,6 +1366,7 @@ public class CroupierTableScreen extends CasinoMenuScreen {
     public void dispose() {
         super.dispose();
         firstVisit.dispose();
+        croupierPortrait.dispose();
         reelTextures.values().forEach(Texture::dispose);
         tooltip.dispose();
         dealSound.dispose();
