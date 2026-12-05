@@ -20,6 +20,7 @@ import com.badlogic.gdx.scenes.scene2d.ui.Image;
 import com.badlogic.gdx.scenes.scene2d.ui.Label;
 import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable;
 import com.badlogic.gdx.utils.ScreenUtils;
+import fr.astratime.lucky.input.KeyboardNavigation;
 import fr.astratime.lucky.GameVersion;
 import fr.astratime.lucky.LuckyGame;
 import fr.astratime.lucky.assets.EnemyTextures;
@@ -689,20 +690,22 @@ public class MenuScreen extends ScreenAdapter {
             @Override
             public boolean keyDown(int keycode) {
                 if (leaving) return false;
-                if (guide.isActive()) return true; // le Croupier parle : le menu attend
+                if (guide.isActive()) return !KeyboardNavigation.isNavigationKey(keycode); // le Croupier parle : le menu attend (le cadre du clavier va à ses boutons)
                 if (achievements.isShown()) {
                     if (keycode == Input.Keys.ESCAPE) {
                         clickSound.play();
                         achievements.hide();
+                        return true;
                     }
-                    return true;
+                    return !KeyboardNavigation.isNavigationKey(keycode); // le clavier va de bouton en bouton
                 }
                 if (lexicon != null && lexicon.isShown()) {
                     if (keycode == Input.Keys.ESCAPE) {
                         clickSound.play();
                         lexicon.hide();
+                        return true;
                     }
-                    return true;
+                    return !KeyboardNavigation.isNavigationKey(keycode);
                 }
                 if (bestiary != null && bestiary.isShown()) {
                     if (keycode == Input.Keys.ESCAPE) {
@@ -711,8 +714,9 @@ public class MenuScreen extends ScreenAdapter {
                     } else if (bestiary.isTraining() && (keycode == Input.Keys.ENTER || keycode == Input.Keys.SPACE)) {
                         clickSound.play();
                         bestiary.fightSelected();
+                        return true;
                     }
-                    return true;
+                    return !KeyboardNavigation.isNavigationKey(keycode);
                 }
                 if (keycode == Input.Keys.ESCAPE && menu.hasCaption()) {
                     clickSound.play();

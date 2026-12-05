@@ -57,4 +57,16 @@ class FocusNavigationTest {
     void nearestFromPointer() {
         assertEquals(3, FocusNavigation.nearest(450, 250, ALL));
     }
+
+    @Test
+    void tabReadsRowsTopToBottomThenLeftToRight() {
+        assertEquals(0, FocusNavigation.next(-1, ALL, true));
+        assertEquals(1, FocusNavigation.next(0, ALL, true));
+        assertEquals(3, FocusNavigation.next(1, ALL, true)); // même rangée que MID, à sa droite
+        assertEquals(2, FocusNavigation.next(3, ALL, true));
+        assertEquals(0, FocusNavigation.next(2, ALL, true)); // en boucle
+        assertEquals(2, FocusNavigation.next(0, ALL, false));
+        assertEquals(2, FocusNavigation.next(-1, ALL, false));
+        assertEquals(-1, FocusNavigation.next(-1, List.of(), true));
+    }
 }
