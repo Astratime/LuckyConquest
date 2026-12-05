@@ -29,14 +29,15 @@ public class GoldenReelEffect extends Effect {
 
     @Override
     public String getDescription() {
-        return Lang.f("Ce tour, le symbole du rouleau du milieu vaut x{0} (attaque, bouclier et gains)", factor);
+        return Lang.f("Ce tour, le symbole du rouleau du milieu : Puissance +{0} sur son coup, bouclier et gains x{1}",
+            factor - 1, factor);
     }
 
     @Override
     public List<EffectPopup> getPopups() {
         return List.of(
             new EffectPopup(Lang.t("ROULEAU DORÉ !"), EffectPopup.Style.SPECIAL, PopupScale.MAX_INTENSITY),
-            new EffectPopup(Lang.f("ROULEAU DU MILIEU x{0}", factor), EffectPopup.Style.SPECIAL,
+            new EffectPopup(Lang.f("ROULEAU DU MILIEU : PUISSANCE +{0}, BOUCLIER ET GAINS x{1}", factor - 1, factor), EffectPopup.Style.SPECIAL,
                 PopupScale.SECONDARY_INTENSITY));
     }
 

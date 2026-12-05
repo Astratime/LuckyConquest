@@ -119,8 +119,8 @@ final class CombatEffectRows {
             int turns = lasting.getCorruptionTurns();
             rows.add(new SidePanel.EffectRow(new TextureRegion(hud.iconCorruption), null,
                 Lang.f("Corruption {0}", turns(turns)), Lang.t("Corruption"),
-                Lang.f("Attaque et bouclier des symboles x{0}. Chaque tour coûte {1} % de tes gains. Encore {2}.",
-                    CorruptionEffect.FACTOR, CorruptionEffect.GAINS_PERCENT, turns(turns))));
+                Lang.f("Puissance +{0}, bouclier des symboles x{1}. Chaque tour coûte {2} % de tes gains. Encore {3}.",
+                    CorruptionEffect.FACTOR - 1, CorruptionEffect.FACTOR, CorruptionEffect.GAINS_PERCENT, turns(turns))));
         }
         if (lasting.getExtraPlaysTurns() > 0) {
             int turns = lasting.getExtraPlaysTurns();

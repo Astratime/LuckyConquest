@@ -39,15 +39,15 @@ public class CorruptionEffect extends Effect {
 
     @Override
     public String getDescription() {
-        return Lang.f("Pendant {0} tours : attaque et bouclier des symboles x{1}. Chaque tour coûte {2}% des gains",
-            turns, FACTOR, GAINS_PERCENT);
+        return Lang.f("Pendant {0} tours : Puissance +{1}, bouclier des symboles x{2}. Chaque tour coûte {3}% des gains",
+            turns, FACTOR - 1, FACTOR, GAINS_PERCENT);
     }
 
     @Override
     public List<EffectPopup> getPopups() {
         return List.of(
             new EffectPopup(Lang.t("CORRUPTION !"), EffectPopup.Style.DAMAGE, PopupScale.MAX_INTENSITY),
-            new EffectPopup(Lang.f("ATTAQUE ET DÉFENSE x{0} ({1} TOURS)", FACTOR, turns), EffectPopup.Style.SPECIAL,
+            new EffectPopup(Lang.f("PUISSANCE +{0}, BOUCLIER x{1} ({2} TOURS)", FACTOR - 1, FACTOR, turns), EffectPopup.Style.SPECIAL,
                 PopupScale.SECONDARY_INTENSITY));
     }
 

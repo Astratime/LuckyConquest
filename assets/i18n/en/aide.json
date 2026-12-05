@@ -38,7 +38,7 @@
   "Cagnotte": "Pot",
   "Canon à jetons": "Chip Cannon",
   "Carreaux : si un symbole de défense sort et que l'ennemi attaque, tu lui renvoies une part de ses coups, plus 20 % du Coffre.": "Diamonds: if a defense symbol is drawn and the enemy attacks, you send back part of its hits, plus 20% of the Vault.",
-  "Carte de l'échoppe. Pendant quelques tours, attaque et bouclier des symboles x{0}. Chaque tour coûte {1} % des gains.": "A stall card. For a few turns, symbol attack and shield x{0}. Each turn costs {1}% of your gains.",
+  "Carte de l'échoppe. Pendant quelques tours, Puissance +{0} et bouclier des symboles x{1}. Chaque tour coûte {2} % des gains.": "A stall card. For a few turns, Power +{0} and symbol shield x{1}. Each turn costs {2}% of your gains.",
   "Carte de roi": "King card",
   "Carte « + »": "\"+\" card",
   "Carte à usure": "Changing card",

@@ -74,14 +74,17 @@ public class BingoEffect extends Effect {
         String bingo = symbol != null ? Lang.f("Bingo {0}", symbol.getDisplayName()) : Lang.t("Bingo");
         return Lang.f("Lance la machine avec un {0} garanti{1}. Bingo de bouclier : s'il attaque, ton bouclier lui est "
             + "renvoyé{2}",
-            bingo, (power > 1 ? Lang.f(". Attaque, bouclier et gains des symboles x{0}", power) : ""), (symbol == null ? Lang.t(". Bingo de gains : un Bingo au hasard rejoint ton deck") : ""));
+            bingo, (power > 1 ? Lang.f(". Puissance +{0} sur tes coups, bouclier et gains des symboles x{1}", power - 1, power) : ""), (symbol == null ? Lang.t(". Bingo de gains : un Bingo au hasard rejoint ton deck") : ""));
     }
 
     @Override
     public List<EffectPopup> getPopups() {
-        return List.of(
-            new EffectPopup(Lang.t("BINGO GARANTI !"), EffectPopup.Style.GAINS, PopupScale.MAX_INTENSITY),
-            new EffectPopup(Lang.f("SYMBOLES x{0}", power), EffectPopup.Style.SPECIAL, PopupScale.MAX_INTENSITY));
+        EffectPopup bingo = new EffectPopup(Lang.t("BINGO GARANTI !"), EffectPopup.Style.GAINS, PopupScale.MAX_INTENSITY);
+        if (power <= 1) return List.of(bingo); // Bingo d'un rouleau : la valeur des symboles ne change pas
+        // Puissance (Astra, 2026-11-18) : en attaque, le xN s'ajoute (+N-1) ; bouclier et gains restent xN
+        return List.of(bingo,
+            new EffectPopup(Lang.f("PUISSANCE +{0}, BOUCLIER ET GAINS x{1}", power - 1, power), EffectPopup.Style.SPECIAL,
+                PopupScale.MAX_INTENSITY));
     }
 
     /** Un Bingo doublé ferait exploser sa puissance : il ne compte qu'une fois. */
