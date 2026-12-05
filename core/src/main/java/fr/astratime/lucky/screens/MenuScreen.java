@@ -30,6 +30,10 @@ import fr.astratime.lucky.assets.Palette;
 import fr.astratime.lucky.assets.BackgroundMusic;
 import fr.astratime.lucky.assets.VolumeSound;
 import fr.astratime.lucky.i18n.Lang;
+import fr.astratime.lucky.entities.exploration.DungeonRun;
+import fr.astratime.lucky.entities.tower.CroupierRun;
+import fr.astratime.lucky.entities.tower.EndlessRun;
+import fr.astratime.lucky.progress.LastPlay;
 import fr.astratime.lucky.progress.PlayerProfile;
 import fr.astratime.lucky.progress.Bestiary;
 import fr.astratime.lucky.entities.enemy.EnemyKind;
@@ -312,7 +316,11 @@ public class MenuScreen extends ScreenAdapter {
      * Cinématique, Options, Retour (vers l'accueil), Quitter.
      */
     private void showMainPage() {
-        List<OptionsMenu.Entry> entries = new ArrayList<>(List.of(
+        List<OptionsMenu.Entry> entries = new ArrayList<>();
+        // Continuer (2026-12-02) : relance directement le dernier combat lancé, s'il est toujours ouvert.
+        LastPlay last = luckyGame.getProfile().getLastPlay();
+        if (last != null) entries.add(OptionsMenu.Entry.button(Lang.f("Continuer : {0}", last.label()), () -> onContinue(last)));
+        entries.addAll(List.of(
             OptionsMenu.Entry.button(Lang.t("Entraînement"), this::onPlay),
             OptionsMenu.Entry.button(Lang.t("Histoire"), this::onTower),
             OptionsMenu.Entry.button(Lang.t("Exploration"), () -> goTo(() -> new ExplorationScreen(luckyGame))),
@@ -431,7 +439,10 @@ public class MenuScreen extends ScreenAdapter {
     private void showTraining() {
         createBestiary();
         menu.setActive(false);
-        bestiary.showTraining(luckyGame.getProfile(), kind -> goTo(() -> new GameScreen(luckyGame, kind)),
+        bestiary.showTraining(luckyGame.getProfile(), kind -> {
+            luckyGame.getProfile().setLastPlay(LastPlay.training(kind));
+            goTo(() -> new GameScreen(luckyGame, kind));
+        },
             () -> { if (!leaving) menu.setActive(true); });
         toast.toFront();
         fade.toFront();
@@ -588,10 +599,28 @@ public class MenuScreen extends ScreenAdapter {
             showTraining();
             return;
         }
+        luckyGame.getProfile().setLastPlay(LastPlay.training(null));
         fadeOutThen(() -> {
             luckyGame.setScreen(new GameScreen(luckyGame));
             dispose();
         });
+    }
+
+    /** « Continuer » : relance le combat {@code last} (le Joueur Masqué peut encore surgir, comme depuis son écran). */
+    private void onContinue(LastPlay last) {
+        PlayerProfile profile = luckyGame.getProfile();
+        profile.setLastPlay(last);
+        switch (last.mode()) {
+            case EXPLORATION -> {
+                profile.setLastDungeon(last.dungeon(), last.hard());
+                DungeonRun run = ExplorationScreen.newRun(profile, last.dungeon(), last.hard());
+                goTo(() -> new GameScreen(luckyGame, run));
+            }
+            case HISTOIRE -> goTo(() -> new GameScreen(luckyGame, TowerScreen.newRun(profile, last.chapter(), last.hard())));
+            case SANS_FIN -> goTo(() -> new GameScreen(luckyGame, new EndlessRun()));
+            case CROUPIER -> goTo(() -> new GameScreen(luckyGame, new CroupierRun()));
+            case ENTRAINEMENT -> goTo(() -> last.enemy() == null ? new GameScreen(luckyGame) : new GameScreen(luckyGame, last.enemy()));
+        }
     }
 
     /** Fondu au noir puis écran des chapitres de la Tour des épreuves. */

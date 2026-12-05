@@ -19,7 +19,7 @@ public class VolumeSound implements Sound {
     }
 
     private float scaled(float volume) {
-        return volume * settings.getSoundVolume();
+        return volume * settings.effectiveSoundVolume();
     }
 
     @Override public long play()                                   { return sound.play(scaled(1f)); }

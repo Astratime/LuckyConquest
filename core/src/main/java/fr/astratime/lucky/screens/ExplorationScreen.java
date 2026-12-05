@@ -162,8 +162,12 @@ public class ExplorationScreen extends CasinoMenuScreen {
     private static final int ADMIN_FIGHTS = 3, GOLDEN_FIGHT = 1;
     private float   mapScale = 4f;
 
+    /**
+     * Écran de l'Exploration ouvert depuis le menu : sur le dernier donjon où le joueur est
+     * entré, dans le même mode (2026-12-02), plutôt que toujours sur le premier lieu.
+     */
     public ExplorationScreen(LuckyGame luckyGame) {
-        this(luckyGame, null);
+        this(luckyGame, luckyGame.getProfile().getLastDungeon(), luckyGame.getProfile().isLastDungeonHard());
     }
 
     /**
@@ -550,12 +554,25 @@ public class ExplorationScreen extends CasinoMenuScreen {
         if (leaving || selected < 0 || !isOpen(place)) return;
         Dungeon dungeon = place.getDungeons().get(selected);
         // Le Joueur Masqué prend parfois la place du soldat ; en mode ADMIN, seulement si on le choisit.
-        EnemyKind rival = profile.isAdmin() ? (fight == RIVAL_FIGHT ? Rival.of(place) : null)
-            : Rival.roll(place, profile::hasDefeated, new Random());
-        int start = profile.isAdmin() && fight == ADMIN_FIGHTS - 1 ? 1 : 0;
-        boolean golden = profile.isAdmin() && fight == GOLDEN_FIGHT;
+        profile.setLastDungeon(dungeon, hard);
+        if (!profile.isAdmin()) {
+            goTo(() -> new GameScreen(luckyGame, newRun(profile, dungeon, hard)));
+            return;
+        }
+        EnemyKind rival = fight == RIVAL_FIGHT ? Rival.of(place) : null;
+        int start = fight == ADMIN_FIGHTS - 1 ? 1 : 0;
+        boolean golden = fight == GOLDEN_FIGHT;
         goTo(() -> new GameScreen(luckyGame, (rival != null ? new DungeonRun(dungeon, 0, rival)
             : new DungeonRun(dungeon, start, golden)).hard(hard)));
+    }
+
+    /**
+     * @return la descente du donjon {@code dungeon} hors mode ADMIN : le Joueur Masqué prend parfois la place
+     *         du soldat (aussi pour le bouton « Continuer » du menu)
+     */
+    public static DungeonRun newRun(PlayerProfile profile, Dungeon dungeon, boolean hard) {
+        EnemyKind rival = Rival.roll(Place.of(dungeon), profile::hasDefeated, new Random());
+        return (rival != null ? new DungeonRun(dungeon, 0, rival) : new DungeonRun(dungeon, 0, false)).hard(hard);
     }
 
     /** Choix du mode ADMIN pour affronter le Joueur Masqué du lieu à la place du soldat (après le roi). */
