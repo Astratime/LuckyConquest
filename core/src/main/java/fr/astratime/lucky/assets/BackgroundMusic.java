@@ -71,7 +71,7 @@ public class BackgroundMusic implements Disposable {
     public void update() {
         // Coupée sans qu'on l'ait arrêtée (flux interrompu, périphérique audio changé) : on la relance.
         if (playing && !music.isPlaying()) music.play();
-        float volume = level * audio.getMusicVolume() * (ducked ? DUCKED : 1f);
+        float volume = level * audio.effectiveMusicVolume() * (ducked ? DUCKED : 1f);
         if (volume == applied) return;
         applied = volume;
         music.setVolume(volume);

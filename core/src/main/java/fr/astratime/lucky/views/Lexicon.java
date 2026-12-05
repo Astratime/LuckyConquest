@@ -48,7 +48,7 @@ public final class Lexicon {
 
     /** @return les thèmes du lexique, dans la langue du moment. */
     public static List<Category> categories() {
-        return List.of(spin(), cards(), suits(), enemies(), progress());
+        return List.of(spin(), cards(), suits(), enemies(), progress(), keyboard());
     }
 
     private static Term term(String name, String description) {
@@ -335,5 +335,20 @@ public final class Lexicon {
             term(Lang.t("Exploration difficile"), Lang.t("Ouverte une fois le Désert vidé. La prairie y est aussi dure "
                 + "que le Désert, puis chaque lieu plus dur que le précédent. Plus de pièces, sa propre progression.")),
             term(Lang.t("Table du croupier"), Lang.t("Ton deck, ta machine, ton rang et la fusion des cartes."))));
+    }
+
+    /** Jouer sans souris (voir KeyboardNavigation) : les touches marchent sur un clavier AZERTY comme QWERTY. */
+    private static Category keyboard() {
+        return new Category(Lang.t("Le clavier"), List.of(
+            term(Lang.t("Sans souris"), Lang.t("Tout se joue au clavier. Les flèches, ou ZQSD (AZERTY) / WASD "
+                + "(QWERTY), déplacent le cadre doré d'un bouton à l'autre. Tab passe au suivant, Maj + Tab au précédent.")),
+            term(Lang.t("Valider"), Lang.t("Entrée clique sur l'élément encadré. Maj + Entrée fait un clic droit "
+                + "(la fiche d'une carte). Échap revient en arrière ou ouvre la pause.")),
+            term(Lang.t("Défiler"), Lang.t("Page haut et Page bas font défiler les listes et les textes longs.")),
+            term(Lang.t("Emplacements de cartes"), Lang.f("En combat, les emplacements de la main sont numérotés de 1 à "
+                + "{0}. La touche du numéro joue la carte posée dessus, Maj + numéro ouvre sa fiche. Une carte garde sa "
+                + "place quand une autre est jouée.", fr.astratime.lucky.entities.Player.MAX_HAND_SIZE)),
+            term(Lang.t("Raccourcis du combat"), Lang.t("Espace ou F lance la machine, M change la Mise, B ouvre "
+                + "l'échoppe, J le journal du combat."))));
     }
 }

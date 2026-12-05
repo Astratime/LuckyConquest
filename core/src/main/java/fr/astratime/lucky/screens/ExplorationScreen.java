@@ -19,6 +19,7 @@ import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
 import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
 import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable;
 import com.badlogic.gdx.utils.Align;
+import fr.astratime.lucky.input.KeyboardNavigation;
 import fr.astratime.lucky.LuckyGame;
 import fr.astratime.lucky.assets.CardTextures;
 import fr.astratime.lucky.assets.EnemyTextures;
@@ -750,7 +751,9 @@ public class ExplorationScreen extends CasinoMenuScreen {
     @Override
     protected boolean onKey(int keycode) {
         if (rewards.isShown()) { // le détail des récompenses ouvert : Échap (ou Entrée) le referme
-            if (keycode != Input.Keys.ESCAPE && keycode != Input.Keys.ENTER && keycode != Input.Keys.R) return true;
+            if (keycode != Input.Keys.ESCAPE && keycode != Input.Keys.ENTER && keycode != Input.Keys.R) {
+                return !KeyboardNavigation.isNavigationKey(keycode); // le clavier peut parcourir le détail
+            }
             clickSound.play();
             rewards.hide();
             return true;
@@ -773,7 +776,7 @@ public class ExplorationScreen extends CasinoMenuScreen {
                 clickSound.play();
                 showRewards();
             }
-            case Input.Keys.M -> {
+            case Input.Keys.M, Input.Keys.SEMICOLON -> { // la touche M d'un AZERTY arrive comme le point-virgule
                 if (!modeButton.isVisible()) return false;
                 clickSound.play();
                 toggleMode();
