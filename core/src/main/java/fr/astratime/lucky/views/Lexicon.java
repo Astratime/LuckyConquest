@@ -181,9 +181,9 @@ public final class Lexicon {
             term(Lang.t("Gains des cartes"), Lang.f("Chaque carte du 2 au Roi, de n'importe quelle couleur, ajoute "
                 + "ses % aux gains du tour : +{0} % du 2 au 5, +{1} % du 6 au 10, +{2} % pour Valet, Dame et Roi.",
                 GainFormula.cardPercentText(1), GainFormula.cardPercentText(2), GainFormula.cardPercentText(3))),
-            term(Lang.t("Corruption"), Lang.f("Carte de l'échoppe. Pendant quelques tours, attaque et bouclier des "
-                + "symboles x{0}. Chaque tour coûte {1} % des gains.", CorruptionEffect.FACTOR,
-                CorruptionEffect.GAINS_PERCENT))));
+            term(Lang.t("Corruption"), Lang.f("Carte de l'échoppe. Pendant quelques tours, Puissance +{0} et bouclier "
+                + "des symboles x{1}. Chaque tour coûte {2} % des gains.", CorruptionEffect.FACTOR - 1,
+                CorruptionEffect.FACTOR, CorruptionEffect.GAINS_PERCENT))));
     }
 
     private static Category enemies() {
