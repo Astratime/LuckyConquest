@@ -11,6 +11,7 @@ import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.scenes.scene2d.ui.Image;
 import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable;
 import com.badlogic.gdx.utils.Disposable;
+import fr.astratime.lucky.input.KeyboardNavigation;
 import fr.astratime.lucky.LuckyGame;
 import fr.astratime.lucky.assets.HudTextures;
 import fr.astratime.lucky.assets.Palette;
@@ -68,6 +69,8 @@ public class PauseOverlay implements Disposable {
     private final LexiconOverlay lexicon;
     private boolean shown;
     private boolean optionsPage;
+    /** Ligne sélectionnée au prochain retour sur la page pause (après une confirmation refusée). */
+    private int     returnRow;
 
     /**
      * @param clickSound bruitage des options (celui des boutons du jeu)
@@ -101,8 +104,9 @@ public class PauseOverlay implements Disposable {
                     if (keycode == Input.Keys.ESCAPE) {
                         clickSound.play();
                         lexicon.hide();
+                        return true;
                     }
-                    return true;
+                    return !KeyboardNavigation.isNavigationKey(keycode); // le clavier va de bouton en bouton
                 }
                 if (keycode == Input.Keys.ESCAPE) {
                     clickSound.play();
@@ -141,21 +145,34 @@ public class PauseOverlay implements Disposable {
         entries.add(OptionsMenu.Entry.button(Lang.t("Reprendre"), this::resume));
         entries.add(OptionsMenu.Entry.button(Lang.t("Options"), this::showOptionsPage));
         entries.add(OptionsMenu.Entry.button(Lang.t("Lexique des règles"), this::showLexicon));
-        entries.add(OptionsMenu.Entry.button(Lang.t("Recommencer"), () -> {
-            shown = false;
-            listener.onRestart();
-        }));
+        entries.add(OptionsMenu.Entry.button(Lang.t("Recommencer"),
+            () -> confirm(Lang.t("RECOMMENCER ?"), Lang.t("Oui, recommencer"), 3, listener::onRestart)));
         if (modeMenuLabel != null) {
-            entries.add(OptionsMenu.Entry.button(modeMenuLabel, () -> {
-                shown = false;
-                listener.onModeMenu();
-            }));
+            entries.add(OptionsMenu.Entry.button(modeMenuLabel,
+                () -> confirm(Lang.t("QUITTER LE COMBAT ?"), Lang.t("Oui, quitter"), 4, listener::onModeMenu)));
         }
-        entries.add(OptionsMenu.Entry.button(Lang.t("Menu principal"), () -> {
+        int mainMenuRow = entries.size();
+        entries.add(OptionsMenu.Entry.button(Lang.t("Menu principal"),
+            () -> confirm(Lang.t("QUITTER LE COMBAT ?"), Lang.t("Oui, quitter"), mainMenuRow, listener::onMainMenu)));
+        menu.setEntries(Lang.t("PAUSE"), entries, returnRow);
+        returnRow = 0;
+    }
+
+    /**
+     * Demande confirmation avant de quitter ou recommencer le combat (Astra, 2026-12-02) :
+     * un clic de travers ne fait plus perdre un chapitre ou un donjon. « Non » est
+     * sélectionné d'abord ; Non ou Échap reviennent à la page pause, sur la même ligne.
+     */
+    private void confirm(String question, String yes, int row, Runnable action) {
+        optionsPage = true;
+        returnRow = row;
+        List<OptionsMenu.Entry> entries = new ArrayList<>();
+        entries.add(OptionsMenu.Entry.button(Lang.t("Non, revenir"), this::showPausePage));
+        entries.add(OptionsMenu.Entry.button(yes, () -> {
             shown = false;
-            listener.onMainMenu();
+            action.run();
         }));
-        menu.setEntries(Lang.t("PAUSE"), entries);
+        menu.setEntries(question, entries, 0);
     }
 
     /** Ouvre le lexique des règles par-dessus la page pause ; le menu attend qu'il se ferme. */
