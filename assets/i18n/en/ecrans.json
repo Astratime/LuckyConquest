@@ -460,6 +460,8 @@
   "Ses coups absorbés t'ont soigné. Au prochain tirage, ils le frappent : {0} de dégâts.": "Its absorbed hits healed you. On the next spin, they strike it: {0} damage.",
   "Si un coup devait te tuer, tu restes à 1 PV.": "If a hit would kill you, you stay at 1 HP.",
   "Soif : soins /{0}": "Thirst: heals /{0}",
+  "Son : activé (touche N)": "Sound: on (N key)",
+  "Son : coupé (touche N)": "Sound: muted (N key)",
   "Son prix et son effet s'affichent ici. Acheter la paie : elle rejoint ta collection. Clic droit sur un article : sa fiche complète.": "Its price and its effect show here. Buying pays for it: it joins your collection. Right click an item: its full sheet.",
   "Son prochain effet spécial est annulé (une chance sur deux contre un boss ou un roi).": "His next special effect is cancelled (one chance in two against a boss or a king).",
   "Sons : {0} %": "Sounds: {0}%",

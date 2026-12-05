@@ -11,12 +11,13 @@ import com.badlogic.gdx.Preferences;
 public class AudioSettings {
 
     /** Écart entre deux paliers de volume. */
-    public static final float STEP = 0.25f;
+    public static final float STEP = 0.1f;   // 10 % (25 % avant le 2026-12-02)
 
     private static final String PREFERENCES  = "lucky-conquest";
     private static final String SOUND_VOLUME = "soundVolume";
     private static final String MUSIC_VOLUME = "musicVolume";
     private static final String BACKGROUND_SOUND = "backgroundSound";
+    private static final String MUTED        = "muted";
 
     /** {@code true} quand la fenêtre du jeu n'est plus au premier plan (réduite ou autre fenêtre active). */
     private static volatile boolean inBackground;
@@ -35,7 +36,16 @@ public class AudioSettings {
     /** @return le volume de la musique vraiment appliqué : 0 si la fenêtre est quittée et le son coupé en arrière-plan. */
     public float effectiveMusicVolume() { return silenced() ? 0f : getMusicVolume(); }
 
-    private boolean silenced() { return inBackground && !isBackgroundSound(); }
+    private boolean silenced() { return isMuted() || (inBackground && !isBackgroundSound()); }
+
+    /** @return {@code true} si tout le son est coupé (touche N ou Options > Audio), mémorisé d'une partie à l'autre. */
+    public boolean isMuted() { return preferences.getBoolean(MUTED, false); }
+
+    /** Coupe ou remet tout le son (musique et bruitages), sans toucher aux volumes réglés. */
+    public void toggleMuted() {
+        preferences.putBoolean(MUTED, !isMuted());
+        preferences.flush();
+    }
 
     /** @return {@code true} si le son continue quand la fenêtre est quittée (coupé par défaut, 2026-12-02). */
     public boolean isBackgroundSound() { return preferences.getBoolean(BACKGROUND_SOUND, false); }
@@ -56,7 +66,8 @@ public class AudioSettings {
     public void stepMusicVolume(int direction) { step(MUSIC_VOLUME, getMusicVolume(), direction); }
 
     private void step(String key, float current, int direction) {
-        preferences.putFloat(key, Math.clamp(current + Math.signum(direction) * STEP, 0f, 1f));
+        float next = Math.clamp(current + Math.signum(direction) * STEP, 0f, 1f);
+        preferences.putFloat(key, Math.round(next / STEP) * STEP); // pile sur un palier, même venant des anciens 25 %
         preferences.flush();
     }
 
