@@ -4,6 +4,7 @@ import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input;
 import com.badlogic.gdx.audio.Sound;
 import com.badlogic.gdx.graphics.Color;
+import com.badlogic.gdx.graphics.Pixmap;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
@@ -127,6 +128,11 @@ public class ShopScreen extends CasinoMenuScreen {
     private final Image      coin;
     private final Label      coins;
     private final List<TextButton> tabButtons = new ArrayList<>();
+    /** Pastille sur les onglets et les articles qu'on peut acheter avec ce qu'on a (2026-12-02). */
+    private final Texture      dotTexture = newDotTexture();
+    private final List<Image>  tabDots = new ArrayList<>();
+    private static final Color AFFORDABLE = new Color(0.55f, 1f, 0.45f, 1f);
+    private static final float DOT_SIZE = 18f;
     private final Image      panel;
     private final Table      content = new Table();
     private final ScrollPane scroll;
@@ -192,6 +198,11 @@ public class ShopScreen extends CasinoMenuScreen {
         for (Tab each : Tab.values()) {
             TextButton button = buttons.create(Lang.t(each.label), clickSound, () -> showTab(each));
             tabButtons.add(button);
+            Image dot = new Image(dotTexture);
+            dot.setSize(DOT_SIZE, DOT_SIZE);
+            dot.setTouchable(Touchable.disabled);
+            dot.setVisible(false);
+            tabDots.add(dot);
         }
         panel = new Image(hud.panelDrawable());
         panel.setTouchable(Touchable.disabled);
@@ -208,6 +219,7 @@ public class ShopScreen extends CasinoMenuScreen {
         stage.addActor(coin);
         stage.addActor(coins);
         tabButtons.forEach(stage::addActor);
+        tabDots.forEach(stage::addActor);
         stage.addActor(panel);
         stage.addActor(scroll);
         stage.addActor(detailTitle);
@@ -462,10 +474,12 @@ public class ShopScreen extends CasinoMenuScreen {
                 () -> profile.getOwnedCopies(card.getId()) >= PlayerProfile.MAX_COPIES
                     ? Lang.f("Tu as déjà {0} exemplaires.", PlayerProfile.MAX_COPIES) : null,
                 () -> profile.buyCard(card.getId(), price));
-            cells.add(cell(new TextureRegion(cardTextures.get(card)), CARD_WIDTH, CARD_HEIGHT,
+            Group cardCell = cell(new TextureRegion(cardTextures.get(card)), CARD_WIDTH, CARD_HEIGHT,
                 Money.priceTag(price), owned + " / " + PlayerProfile.MAX_COPIES,
                 owned >= PlayerProfile.MAX_COPIES, offer,
-                () -> detail.showForSale(card, cardTextures.get(card), Money.formatPrice(price))));
+                () -> detail.showForSale(card, cardTextures.get(card), Money.formatPrice(price)));
+            if (owned < PlayerProfile.MAX_COPIES && profile.canAfford(price)) markAffordable(cardCell);
+            cells.add(cardCell);
         }
         return cells;
     }
@@ -533,11 +547,13 @@ public class ShopScreen extends CasinoMenuScreen {
                 + (owned ? Lang.t("Déjà dans ta collection de rouleaux.") : Lang.t("À placer dans ta machine, à la Table du croupier.")),
                 price, () -> profile.ownsReel(symbol) ? Lang.t("Tu possèdes déjà ce rouleau.") : null,
                 () -> profile.buyReel(symbol, price));
-            cells.add(cell(new TextureRegion(reelTextures.get(symbol)), REEL_WIDTH, REEL_HEIGHT,
+            Group reelCell = cell(new TextureRegion(reelTextures.get(symbol)), REEL_WIDTH, REEL_HEIGHT,
                 Money.priceTag(price), owned ? Lang.t("Possédé") : symbol.getDisplayName(), owned, offer,
                 () -> detail.showReel(symbol.getDisplayName(), new TextureRegion(reelTextures.get(symbol)),
                     ReelShop.describe(symbol), Money.formatPrice(price),
-                    profile.ownsReel(symbol) ? Lang.t("Possédé") : Lang.t("Pas encore acheté"))));
+                    profile.ownsReel(symbol) ? Lang.t("Possédé") : Lang.t("Pas encore acheté")));
+            if (!owned && profile.canAfford(price)) markAffordable(reelCell);
+            cells.add(reelCell);
         }
         return cells;
     }
@@ -758,7 +774,9 @@ public class ShopScreen extends CasinoMenuScreen {
 
     /** Choisit {@code offer} (mis en valeur par {@code actor}) et montre son détail. */
     private void select(Offer offer, Actor actor) {
-        if (selectedActor != null && selectedActor instanceof Label label) label.setColor(Palette.GOLD);
+        if (selectedActor != null && selectedActor instanceof Label label) {
+            label.setColor(label.getUserObject() instanceof Color own ? own : Palette.GOLD); // un prix achetable reste vert
+        }
         selectedCosmetic = null;
         if (cosmeticFrame != null) cosmeticFrame.remove();
         prestigeArmed = false;
@@ -852,6 +870,70 @@ public class ShopScreen extends CasinoMenuScreen {
     private void refreshCoins() {
         coins.setText(profile.formatWealth());
         coins.pack();
+        refreshTabDots();
+    }
+
+    /** Pastille des onglets Rang, Cartes et Rouleau : allumée s'il y a au moins un article achetable maintenant. */
+    private void refreshTabDots() {
+        for (Tab each : Tab.values()) {
+            boolean any = switch (each) {
+                case RANG    -> canBuyNextRank();
+                case CARTES  -> canBuyACard();
+                case ROULEAU -> canBuyAReel();
+                default      -> false;
+            };
+            tabDots.get(each.ordinal()).setVisible(any);
+        }
+    }
+
+    private boolean canBuyNextRank() {
+        Rank next = profile.getNextRank();
+        return next != null && profile.canAfford(next.getPrice(profile.getPrestige()));
+    }
+
+    private boolean canBuyACard() {
+        for (Card card : cards) {
+            String id = card.getId();
+            EnemyKind king = kingCards.get(id);
+            if (king != null && !profile.isKingCardOpen(king)) continue;
+            if (!profile.isHardGateOpen(hardGates.get(id))) continue;
+            if (profile.getOwnedCopies(id) < PlayerProfile.MAX_COPIES && profile.canAfford(cardPrices.get(id))) return true;
+        }
+        return false;
+    }
+
+    private boolean canBuyAReel() {
+        for (Map.Entry<Symbol, Long> entry : ReelShop.getPrices().entrySet()) {
+            Symbol symbol = entry.getKey();
+            if (profile.ownsReel(symbol) || !profile.isHardGateOpen(ReelShop.getHardGate(symbol))) continue;
+            if (profile.canAfford(entry.getValue())) return true;
+        }
+        return false;
+    }
+
+    /** Article achetable avec ce qu'on a : prix en vert et pastille en haut à droite de l'image. */
+    private void markAffordable(Group cell) {
+        Actor price = cell.getChildren().get(1); // la ligne du prix (voir cell)
+        price.setColor(AFFORDABLE);
+        price.setUserObject(AFFORDABLE);
+        Actor holder = cell.getChildren().first();
+        Image dot = new Image(dotTexture);
+        dot.setSize(DOT_SIZE, DOT_SIZE);
+        dot.setTouchable(Touchable.disabled);
+        dot.setPosition(holder.getX() + holder.getWidth() - DOT_SIZE * 0.6f, holder.getY() + holder.getHeight() - DOT_SIZE * 0.6f);
+        cell.addActor(dot);
+    }
+
+    /** @return une pastille ronde verte cerclée de sombre, pour {@link #markAffordable} et les onglets. */
+    private static Texture newDotTexture() {
+        Pixmap pixmap = new Pixmap(18, 18, Pixmap.Format.RGBA8888);
+        pixmap.setColor(0.08f, 0.05f, 0.02f, 1f);
+        pixmap.fillCircle(9, 9, 8);
+        pixmap.setColor(AFFORDABLE);
+        pixmap.fillCircle(9, 9, 6);
+        Texture texture = new Texture(pixmap);
+        pixmap.dispose();
+        return texture;
     }
 
 
@@ -875,8 +957,11 @@ public class ShopScreen extends CasinoMenuScreen {
         float tabsWidth = 0f;
         for (TextButton button : tabButtons) tabsWidth += button.getWidth() + 20f;
         float x = (width - tabsWidth + 20f) / 2f;
-        for (TextButton button : tabButtons) {
+        for (int i = 0; i < tabButtons.size(); i++) {
+            TextButton button = tabButtons.get(i);
             button.setPosition(x, height - TABS_TOP - button.getHeight() / 2f);
+            tabDots.get(i).setPosition(button.getX() + button.getWidth() - DOT_SIZE * 0.7f,
+                button.getY() + button.getHeight() - DOT_SIZE * 0.7f);
             x += button.getWidth() + 20f;
         }
 
@@ -928,6 +1013,7 @@ public class ShopScreen extends CasinoMenuScreen {
         super.dispose();
         firstVisit.dispose();
         croupierPortrait.dispose();
+        dotTexture.dispose();
         reelTextures.values().forEach(Texture::dispose);
         purchaseSound.dispose();
         refuseSound.dispose();
