@@ -12,7 +12,9 @@ import fr.astratime.lucky.progress.GdxProfileStorage;
 import fr.astratime.lucky.progress.SaveSlots;
 import fr.astratime.lucky.progress.SecureProfileStorage;
 import fr.astratime.lucky.progress.PlayerProfile;
+import fr.astratime.lucky.screens.GameScreen;
 import fr.astratime.lucky.screens.MenuScreen;
+import fr.astratime.lucky.settings.AudioSettings;
 import fr.astratime.lucky.settings.ScreenMode;
 import fr.astratime.lucky.settings.ScreenModeSwitcher;
 
@@ -199,6 +201,16 @@ public class LuckyGame extends Game {
         assets.dispose();
         batch.dispose();
         if (gamepad != null) gamepad.dispose();
+    }
+
+    /**
+     * La fenêtre du jeu est quittée ({@code focused} faux : réduite, ou une autre fenêtre active)
+     * ou retrouvée (Astra, 2026-12-02). Quittée : un combat se met en pause, et le son se coupe
+     * (sauf si l'option Audio le garde). Appelé par le lanceur, sur le fil du jeu.
+     */
+    public void onWindowFocus(boolean focused) {
+        AudioSettings.setInBackground(!focused);
+        if (!focused && getScreen() instanceof GameScreen combat) combat.pauseForLostFocus();
     }
 
     /** Passe la fenêtre du jeu en mode {@code mode} (choisi dans les options). */

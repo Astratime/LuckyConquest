@@ -4,6 +4,7 @@ import com.badlogic.gdx.Preferences;
 import com.badlogic.gdx.backends.lwjgl3.Lwjgl3Application;
 import com.badlogic.gdx.backends.lwjgl3.Lwjgl3ApplicationConfiguration;
 import com.badlogic.gdx.backends.lwjgl3.Lwjgl3Preferences;
+import com.badlogic.gdx.backends.lwjgl3.Lwjgl3WindowAdapter;
 import fr.astratime.lucky.LuckyGame;
 import fr.astratime.lucky.progress.CrashReport;
 import fr.astratime.lucky.settings.DisplaySettings;
@@ -22,7 +23,15 @@ public class Lwjgl3Launcher {
     }
 
     private static Lwjgl3Application createApplication() {
-        return new Lwjgl3Application(new LuckyGame(new Lwjgl3ScreenModes()), getDefaultConfiguration());
+        LuckyGame game = new LuckyGame(new Lwjgl3ScreenModes());
+        Lwjgl3ApplicationConfiguration configuration = getDefaultConfiguration();
+        // Fenêtre quittée (autre fenêtre active, ou réduite) : pause du combat et son coupé ; retrouvée : le son revient.
+        configuration.setWindowListener(new Lwjgl3WindowAdapter() {
+            @Override public void focusLost()   { game.onWindowFocus(false); }
+            @Override public void focusGained() { game.onWindowFocus(true); }
+            @Override public void iconified(boolean isIconified) { game.onWindowFocus(!isIconified); }
+        });
+        return new Lwjgl3Application(game, configuration);
     }
 
     private static Lwjgl3ApplicationConfiguration getDefaultConfiguration() {
