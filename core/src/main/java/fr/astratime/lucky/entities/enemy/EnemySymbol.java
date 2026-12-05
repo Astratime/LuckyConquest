@@ -423,6 +423,18 @@ public enum EnemySymbol {
     public boolean isSpecial() { return this != SWORD && this != SHIELD && this != POTION; }
 
     /**
+     * @return {@code true} pour un symbole qui frappe le joueur à coup sûr (Épée, Croc, Forage, Videur…) : ceux qui
+     *         sortent plus souvent en mode sans fin ({@link EnemyKind#ENDLESS_STRIKE_WEIGHT})
+     */
+    public boolean isStrike() {
+        return switch (this) {
+            case SWORD, FANG, DRILL, BOUNCER, HOUSE_EDGE, ROCKFALL, FIRE_BREATH, AVALANCHE, DOUBLE_SIX, ELEVATOR,
+                 BIG_WHEEL, INGOT -> true;
+            default -> false;
+        };
+    }
+
+    /**
      * @return la description de l'effet de base du symbole chez l'ennemi
      *         {@code kind}, en mode difficile si {@code hard} (renforcé par sa force ; ses Potions et ses Crocs
      *         soignent selon sa force de soin)

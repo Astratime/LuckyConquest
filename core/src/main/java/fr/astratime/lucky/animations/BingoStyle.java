@@ -66,6 +66,9 @@ public record BingoStyle(Color body, Color trim, Color letterA, Color letterB, C
             case STEAM     -> of(Symbol.SEVEN);
             case GONG      -> of(Symbol.GOLD_BAR);
             case SPECTRE   -> of(Symbol.STAR);
+            // Paliers du mode sans fin (2026-12-02)
+            case PEAK, SUMMIT -> of(Symbol.STAR);
+            case LIGHTNING, THUNDER -> of(Symbol.SEVEN);
             case MOON, LUCK_APOSTLE -> of(Symbol.STAR);
             // Roi démon et Descente aux enfers : rouge sang et noir, lettres de braise.
             case DEMON_KING, DESCENT -> new BingoStyle(hex("5a0610"), hex("ff5a1f"), hex("ffb347"), hex("ff3b1f"),

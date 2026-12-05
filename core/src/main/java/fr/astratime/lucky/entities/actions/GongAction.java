@@ -21,13 +21,21 @@ import java.util.Random;
 public final class GongAction extends AttackAction {
 
     private final Random random;
+    /** Chances d'étourdir un rouleau, en % (le Gong : {@link ReelGauges#GONG_STUN_PERCENT}, le Tonnerre plus). */
+    private final int    stunPercent;
 
-    public GongAction(int baseDamage) { this(baseDamage, GameRandom.live()); }
+    public GongAction(int baseDamage) { this(baseDamage, ReelGauges.GONG_STUN_PERCENT); }
+
+    /** Le Tonnerre (palier du mode sans fin) : un Gong plus fort, qui étourdit plus souvent. */
+    public GongAction(int baseDamage, int stunPercent) { this(baseDamage, stunPercent, GameRandom.live()); }
 
     /** @param random source d'aléatoire (ex : graine fixe pour des tests reproductibles) */
-    public GongAction(int baseDamage, Random random) {
+    public GongAction(int baseDamage, Random random) { this(baseDamage, ReelGauges.GONG_STUN_PERCENT, random); }
+
+    private GongAction(int baseDamage, int stunPercent, Random random) {
         super(baseDamage);
-        this.random = random;
+        this.stunPercent = stunPercent;
+        this.random      = random;
     }
 
     @Override
@@ -35,15 +43,16 @@ public final class GongAction extends AttackAction {
         EnemyMaluses maluses = context.getEnemy().getMaluses();
         if (context.getEnemy().isDefeated() || maluses.isStunned()) return;
         boolean sure = context.getPlayer().getLastingEffects().getReelGauges().isGongSure();
-        if (sure || random.nextInt(100) < ReelGauges.GONG_STUN_PERCENT) {
+        if (sure || random.nextInt(100) < stunPercent) {
             maluses.stun();
-            events.add(new StatusEvent(Lang.t("GONG : UN ROULEAU ÉTOURDI"), EffectPopup.Style.SPECIAL));
+            events.add(new StatusEvent(stunPercent == ReelGauges.GONG_STUN_PERCENT ? Lang.t("GONG : UN ROULEAU ÉTOURDI")
+                : Lang.t("TONNERRE : UN ROULEAU ÉTOURDI"), EffectPopup.Style.SPECIAL));
         }
     }
 
     @Override
     public String getDescription() {
         return Lang.f("{0} dégâts de base. {1} % de chances d'étourdir un rouleau de l'ennemi : il ne tourne pas à son "
-            + "prochain tirage", getBaseDamage(), ReelGauges.GONG_STUN_PERCENT);
+            + "prochain tirage", getBaseDamage(), stunPercent);
     }
 }

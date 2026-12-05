@@ -50,6 +50,7 @@ public class CardLoader {
         "cards/definitions/lieux.json",
         "cards/definitions/archetypes.json",
         "cards/definitions/rois.json",
+        "cards/definitions/sans_fin.json",
         "cards/definitions/test.json"
     };
 

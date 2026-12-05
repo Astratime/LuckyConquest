@@ -49,6 +49,8 @@ import java.util.Random;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Function;
 import java.util.Arrays;
+import java.util.HashSet;
+import java.util.Set;
 import java.util.function.BiFunction;
 
 /**
@@ -263,6 +265,8 @@ public final class BalanceSimulator {
             : List.of(args).contains("--rankplace") ? simulator.rankPlaceReport()
             : List.of(args).contains("--profiles") ? simulator.profilesReport()
             : List.of(args).contains("--progress") ? simulator.progressReport()
+            : List.of(args).contains("--endless") ? ("enemies".equals(System.getProperty("lucky.what"))
+                ? simulator.endlessEnemiesReport() : simulator.endlessReport())
             : List.of(args).contains("--journey") ? simulator.journeyReport()
             : System.getProperty("lucky.histoire") != null ? simulator.storyReport(Paths.get(System.getProperty("lucky.histoire")))
             : System.getProperty("lucky.journal") != null ? simulator.journalReport(Paths.get(System.getProperty("lucky.journal")))
@@ -1276,6 +1280,150 @@ public final class BalanceSimulator {
         }
         turnsOut[0] = turns[0] / (double) runs;
         return wins / (double) runs;
+    }
+
+    /**
+     * Mode sans fin (2026-12-02) : {@code runs} montées d'un Légende au Prestige {@code prestige}, chacune partie de
+     * l'étage {@code startFloor} (1, ou juste après un palier) et arrêtée à la première défaite (ou à l'étage 100).
+     *
+     * @return pour chaque montée, le plus haut étage gagné (0 : aucun), trié
+     */
+    int[] endlessClimbs(int prestige, Gear gear, int startFloor, int runs, long seed) {
+        Random random = new Random(seed);
+        GameController game = controller(Rank.bonusAt(Rank.LEGENDE, prestige), gear);
+        game.setPlaceRule(fr.astratime.lucky.entities.exploration.PlaceRule.NONE);
+        game.setBonusGameChance(fr.astratime.lucky.entities.BonusGame.TOWER_TRIGGER_CHANCE);
+        int[] best = new int[runs];
+        int[] turns = {0};
+        for (int run = 0; run < runs; run++) {
+            game.getPot().take();
+            int floor = startFloor;
+            best[run] = startFloor - 1;
+            while (floor <= 100) {
+                game.setDifficulty(fr.astratime.lucky.entities.enemy.Difficulty.endless(floor));
+                boolean boss = fr.astratime.lucky.entities.tower.EndlessRun.isBossFloor(floor);
+                EnemyKind enemy = boss ? fr.astratime.lucky.entities.tower.EndlessRun.bossOf(floor)
+                    : pick(fr.astratime.lucky.entities.tower.EndlessRun.ENEMIES, random);
+                if (floor == startFloor) game.restart(enemy);
+                else game.startCombat(enemy);
+                if (!fight(game, random, gear, turns, boss)) break;
+                best[run] = floor++;
+            }
+        }
+        Arrays.sort(best);
+        return best;
+    }
+
+    /**
+     * L'équipement {@code gear} avec les récompenses des paliers jusqu'à l'étage {@code upTo} : leurs cartes remplacent
+     * les dernières du deck (qui garde 20 cartes), leurs rouleaux les derniers rouleaux classiques de la machine.
+     */
+    static Gear withEndlessRewards(Gear gear, int upTo) {
+        List<fr.astratime.lucky.entities.tower.EndlessRewards.Reward> rewards =
+            fr.astratime.lucky.entities.tower.EndlessRewards.between(0, upTo);
+        Map<String, Integer> deck = new LinkedHashMap<>(gear.deck());
+        List<Symbol> reels = new ArrayList<>(gear.reels());
+        for (var reward : rewards) {
+            if (reward.isReel()) {
+                if (reels.contains(reward.reel())) continue;
+                for (int i = reels.size() - 1; i >= 0; i--) {
+                    if (reels.get(i).isClassic()) { reels.set(i, reward.reel()); break; }
+                }
+            } else {
+                List<String> ids = new ArrayList<>(deck.keySet());
+                deck.remove(ids.get(ids.size() - 1));
+                deck.put(reward.cardId(), 1);
+            }
+        }
+        Set<String> plus = new HashSet<>(gear.plus());
+        return new Gear(gear.name() + " +paliers" + upTo, deck, reels, gear.buysAtStall(), gear.upgraded(), gear.smart(), plus);
+    }
+
+    /**
+     * Mode sans fin, ennemi par ennemi : {@code -Pendless -Pwhat=enemies} (-Plevels=10 -PrpRuns=40 -Pfloors=1). Pour chaque
+     * ennemi (et boss) de l'étage, combats seuls à PV pleins : victoires, tours, PV perdus par tour (en % des PV max),
+     * PV de l'ennemi enlevés par tour (en % de ses PV max), et défaite par K.O. ou par la limite de tours.
+     */
+    String endlessEnemiesReport() {
+        int runs = Integer.getInteger("lucky.rpRuns", 40);
+        Map<String, Gear> gears = legendGears();
+        int prestige = Integer.parseInt(System.getProperty("lucky.levels", "10").split(",")[0]);
+        int floor = Integer.parseInt(System.getProperty("lucky.floors", "1").split(",")[0]);
+        List<EnemyKind> kinds = new ArrayList<>(fr.astratime.lucky.entities.tower.EndlessRun.ENEMIES);
+        kinds.addAll(fr.astratime.lucky.entities.tower.EndlessRun.BOSSES);
+        List<String> lines = Collections.synchronizedList(new ArrayList<>());
+        List<Runnable> jobs = new ArrayList<>();
+        for (EnemyKind kind : kinds) {
+            jobs.add(() -> {
+                boolean boss = fr.astratime.lucky.entities.tower.EndlessRun.BOSSES.contains(kind);
+                int f = boss ? Math.max(5, (floor + 4) / 5 * 5) : floor;
+                double wins = 0, turns = 0, lost = 0, dealt = 0, timeouts = 0, n = 0, t = 0;
+                for (Gear gear : gears.values()) {
+                    Random random = new Random(SEED);
+                    GameController game = controller(Rank.bonusAt(Rank.LEGENDE, prestige), gear);
+                    game.setPlaceRule(fr.astratime.lucky.entities.exploration.PlaceRule.NONE);
+                    game.setBonusGameChance(fr.astratime.lucky.entities.BonusGame.TOWER_TRIGGER_CHANCE);
+                    game.setDifficulty(fr.astratime.lucky.entities.enemy.Difficulty.endless(f));
+                    for (int run = 0; run < runs; run++) {
+                        game.getPot().take();
+                        game.restart(kind);
+                        int turn = 0;
+                        for (; turn < sizes.maxTurns() && !isOver(game.getGameState()); turn++) {
+                            Player player = game.getGameState().getPlayer();
+                            fr.astratime.lucky.entities.Enemy enemy = game.getGameState().getEnemy();
+                            int hp = player.getHp();
+                            long ehp = enemy.getHp();
+                            playSmartTurn(game, random, boss);
+                            lost += Math.max(0, hp - player.getHp()) / (double) player.getMaxHp();
+                            dealt += Math.max(0, ehp - enemy.getHp()) / (double) enemy.getMaxHp();
+                            t++;
+                        }
+                        turns += turn;
+                        n++;
+                        if (game.getGameState().getEnemy().isDefeated()) wins++;
+                        else if (!game.getGameState().getPlayer().isDefeated()) timeouts++;
+                    }
+                }
+                lines.add(String.format(Locale.ROOT, "%s\t%s\tétage %d\tvictoires %.0f%%\ttours %.1f\tPV perdus/tour %.1f%%\t"
+                        + "PV ennemi/tour %.1f%%\tlimite de tours %.0f%%", kind.name(), boss ? "boss" : "-", f, 100 * wins / n,
+                    turns / n, 100 * lost / t, 100 * dealt / t, 100 * timeouts / n));
+            });
+        }
+        runJobs(jobs);
+        Collections.sort(lines);
+        return "maxTours " + sizes.maxTurns() + "\n" + String.join("\n", lines) + "\n";
+    }
+
+    /**
+     * Mode sans fin : {@code -Pendless} (-Plevels=0,5,10 -PrpRuns=100 -Pfloors=1,6,11) : pour chaque équipement de
+     * Légende et chaque Prestige, les montées parties de chaque palier, avec les récompenses déjà gagnées sous ce palier.
+     */
+    String endlessReport() {
+        int runs = Integer.getInteger("lucky.rpRuns", 100);
+        Map<String, Gear> gears = legendGears();
+        List<Integer> levels = new ArrayList<>();
+        for (String l : System.getProperty("lucky.levels", "0,5,10").split(",")) levels.add(Integer.parseInt(l));
+        List<Integer> starts = new ArrayList<>();
+        for (String f : System.getProperty("lucky.floors", "1").split(",")) starts.add(Integer.parseInt(f));
+        List<String> lines = Collections.synchronizedList(new ArrayList<>());
+        List<Runnable> jobs = new ArrayList<>();
+        for (Gear base : gears.values()) for (int p : levels) for (int start : starts) {
+            Gear gear = start > 1 ? withEndlessRewards(base, start - 1) : base;
+            jobs.add(() -> {
+                int[] best = endlessClimbs(p, gear, start, runs, SEED);
+                double mean = Arrays.stream(best).average().orElse(0);
+                int[] reach = new int[4];
+                int[] marks = {start - 1 + 1, start - 1 + 5, start - 1 + 10, start - 1 + 20};
+                for (int b : best) for (int k = 0; k < marks.length; k++) if (b >= marks[k]) reach[k]++;
+                lines.add(String.format(Locale.ROOT, "%s\tP%d\tdépart %d\tmédiane %d\tmoyenne %.1f\tmax %d\t"
+                        + ">=%d:%.0f%%\t>=%d:%.0f%%\t>=%d:%.0f%%\t>=%d:%.0f%%", base.name(), p, start, best[best.length / 2], mean,
+                    best[best.length - 1], marks[0], 100.0 * reach[0] / runs, marks[1], 100.0 * reach[1] / runs, marks[2],
+                    100.0 * reach[2] / runs, marks[3], 100.0 * reach[3] / runs));
+            });
+        }
+        runJobs(jobs);
+        Collections.sort(lines);
+        return String.join("\n", lines) + "\n";
     }
 
     /**

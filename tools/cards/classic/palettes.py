@@ -74,11 +74,15 @@ FAMILIES = {
     'arch_revenant':  ('#eef0f8', '#c4c8dc', '#7c809c'),   # brume
     'arch_horloger':  ('#fbf0e0', '#e4c494', '#a47a44'),   # laiton
     'arch_monnaie':   ('#fdf0e6', '#f0bc94', '#b0704a'),   # cuivre (2026-11-23)
+    # --- paliers du mode sans fin (2026-12-02) ---
+    'sommet':         ('#eef6ff', '#bcd4f0', '#7c94b8'),   # glace des cimes
     # --- cartes à usure (2026-11-14) ---
     'usure':          ('#fff4ea', '#f0cca4', '#b48a60'),   # cire
 }
 
 CARD_FAMILY = {
+    'air_des_cimes': 'sommet', 'second_souffle': 'sommet', 'main_du_destin': 'sommet',
+    'mirage_absolu': 'sommet', 'dernier_mot': 'sommet', 'echo_eternel': 'sommet',
     'pierre_a_aiguiser': 'pique', 'dague_de_l_ombre': 'pique', 'guillotine': 'pique',
     'trefle_a_quatre_feuilles': 'trefle', 'bourse_garnie': 'trefle', 'fortune_du_roi': 'trefle',
     'transfusion': 'coeur', 'baiser_vampire': 'coeur', 'pacte_de_sang': 'coeur',

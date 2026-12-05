@@ -56,6 +56,15 @@ public enum Symbol {
     GONG          ("38-gong"),
     /** Spectre : gagné en vidant le Manoir hanté ; son coup traverse une part de la défense de l'ennemi. */
     SPECTRE       ("37-spectre"),
+    // Rouleaux gagnés aux paliers du mode sans fin (voir fr.astratime.lucky.entities.tower.EndlessRewards)
+    /** Pic : gagné au palier de l'étage 10 du mode sans fin ; attaque, bouclier et gains. */
+    PEAK          ("39-peak"),
+    /** Foudre : gagnée au palier de l'étage 25 du mode sans fin ; un coup énorme qui ignore la défense. */
+    LIGHTNING     ("40-lightning"),
+    /** Tonnerre : gagné au palier de l'étage 40 du mode sans fin ; un coup énorme qui étourdit souvent un rouleau. */
+    THUNDER       ("41-thunder"),
+    /** Sommet : gagné au palier de l'étage 50 du mode sans fin ; le rouleau le plus fort du jeu. */
+    SUMMIT        ("42-summit"),
     /** N'existe qu'au Bingo imposé par le Roi démon : jamais dans une machine. */
     DESCENT       ("33-descent"),
     /** N'existe qu'au Bingo imposé par l'Apôtre de la Chance : jamais dans une machine. */
@@ -156,6 +165,10 @@ public enum Symbol {
             case SNOWFLAKE     -> Lang.t("FLOCON");
             case GONG          -> Lang.t("GONG");
             case SPECTRE       -> Lang.t("SPECTRE");
+            case PEAK          -> Lang.t("PIC");
+            case LIGHTNING     -> Lang.t("FOUDRE");
+            case THUNDER       -> Lang.t("TONNERRE");
+            case SUMMIT        -> Lang.t("SOMMET");
             case DESCENT       -> Lang.t("DESCENTE AUX ENFERS");
             case BINGO_LIGHT   -> Lang.t("LUMIÈRE DU BINGO");
             case JOKER         -> Lang.t("JOKER");

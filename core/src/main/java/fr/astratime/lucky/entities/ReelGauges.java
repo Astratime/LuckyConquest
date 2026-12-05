@@ -25,6 +25,8 @@ public final class ReelGauges {
 
     /** Gong : chances d'étourdir un rouleau de l'ennemi, en %. */
     public static final int GONG_STUN_PERCENT = 25;
+    /** Chances, en %, que le Tonnerre (palier de l'étage 40 du mode sans fin) étourdisse un rouleau de l'ennemi. */
+    public static final int THUNDER_STUN_PERCENT = 50;
 
     private int piggyDraws;
     private int steam;

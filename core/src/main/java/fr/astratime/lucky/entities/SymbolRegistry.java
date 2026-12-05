@@ -93,6 +93,11 @@ public class SymbolRegistry {
         ACTIONS.put(Symbol.SNOWFLAKE, new SnowflakeAction(40));
         ACTIONS.put(Symbol.GONG,      new GongAction(60));
         ACTIONS.put(Symbol.SPECTRE,   new SpectreAction(60));
+        // Paliers du mode sans fin (2026-12-02) : bien plus forts que les rouleaux de la boutique.
+        ACTIONS.put(Symbol.PEAK,      new MixedAction(new AttackAction(150), new DefenseAction(150), new GainAction(150)));
+        ACTIONS.put(Symbol.LIGHTNING, new AttackAction(300, true));
+        ACTIONS.put(Symbol.THUNDER,   new GongAction(500, ReelGauges.THUNDER_STUN_PERCENT));
+        ACTIONS.put(Symbol.SUMMIT,    new MixedAction(new AttackAction(400), new DefenseAction(400), new GainAction(400)));
 
         // Bingos imposés par une jauge pleine (Roi démon, Apôtre de la Chance)
         ACTIONS.put(Symbol.DESCENT,     new BlessingAction(true));

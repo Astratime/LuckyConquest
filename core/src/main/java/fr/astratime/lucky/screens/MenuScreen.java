@@ -617,7 +617,10 @@ public class MenuScreen extends ScreenAdapter {
                 goTo(() -> new GameScreen(luckyGame, run));
             }
             case HISTOIRE -> goTo(() -> new GameScreen(luckyGame, TowerScreen.newRun(profile, last.chapter(), last.hard())));
-            case SANS_FIN -> goTo(() -> new GameScreen(luckyGame, new EndlessRun()));
+            case SANS_FIN -> { // « Continuer » repart du plus haut palier atteint, comme l'écran de l'Histoire par défaut
+                int start = EndlessRun.startAfter(luckyGame.getProfile().getEndlessCheckpoint());
+                goTo(() -> new GameScreen(luckyGame, new EndlessRun(start)));
+            }
             case CROUPIER -> goTo(() -> new GameScreen(luckyGame, new CroupierRun()));
             case ENTRAINEMENT -> goTo(() -> last.enemy() == null ? new GameScreen(luckyGame) : new GameScreen(luckyGame, last.enemy()));
         }

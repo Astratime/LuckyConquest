@@ -20,6 +20,7 @@ import fr.astratime.lucky.entities.enemy.EnemyKind;
 import fr.astratime.lucky.entities.enemy.EnemySymbol;
 import fr.astratime.lucky.entities.exploration.DungeonRun;
 import fr.astratime.lucky.entities.exploration.PlaceRule;
+import fr.astratime.lucky.entities.tower.EndlessRun;
 import fr.astratime.lucky.i18n.Lang;
 import fr.astratime.lucky.progress.PlayerProfile;
 import fr.astratime.lucky.progress.CoinRewards;
@@ -114,7 +115,10 @@ public final class Lexicon {
             term(Lang.t("Gong"), Lang.f("Rouleau du Temple du Destin. Une fois sur {0}, il étourdit un rouleau de l'ennemi : "
                 + "ce rouleau ne tourne pas à son prochain tirage.", 100 / ReelGauges.GONG_STUN_PERCENT)),
             term(Lang.t("Spectre"), Lang.f("Rouleau du Manoir hanté. Une attaque qui passe à travers les murs : elle "
-                + "ignore toujours au moins {0} % de la défense de l'ennemi.", SpectreAction.PIERCE_PERCENT))));
+                + "ignore toujours au moins {0} % de la défense de l'ennemi.", SpectreAction.PIERCE_PERCENT)),
+            term(Lang.t("Palier"), Lang.f("Mode sans fin : chaque boss battu, tous les {0} étages. Une montée peut repartir "
+                + "juste après le plus haut palier atteint. Le premier passage de certains paliers donne une carte ou "
+                + "un rouleau qu'on ne trouve nulle part ailleurs.", EndlessRun.BOSS_EVERY))));
     }
 
     private static Category cards() {

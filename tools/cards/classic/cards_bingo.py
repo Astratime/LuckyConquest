@@ -29,6 +29,11 @@ BINGO_SYMBOLS = {
     'gong': '38-gong',
     # Le Manoir hanté (2026-11-21)
     'spectre': '37-spectre',
+    # Paliers du mode sans fin (2026-12-02)
+    'peak': '39-peak',
+    'lightning': '40-lightning',
+    'thunder': '41-thunder',
+    'summit': '42-summit',
 }
 
 

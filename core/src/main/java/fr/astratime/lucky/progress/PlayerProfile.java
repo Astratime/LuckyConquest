@@ -10,6 +10,7 @@ import fr.astratime.lucky.entities.exploration.Dungeon;
 import fr.astratime.lucky.entities.exploration.Place;
 import fr.astratime.lucky.entities.exploration.Rival;
 import fr.astratime.lucky.entities.tower.Chapter;
+import fr.astratime.lucky.entities.tower.EndlessRewards;
 import fr.astratime.lucky.i18n.Lang;
 
 import java.util.ArrayList;
@@ -274,6 +275,7 @@ public class PlayerProfile {
         readNames(storage.get(KEY_OPENED_CHAPTERS), openedChapters);
         keepChaptersOpen(storage.get(KEY_KNOWN_CHAPTERS));
         endlessBest = (int) Math.min(Integer.MAX_VALUE, parseCoins(storage.get(KEY_ENDLESS_BEST)));
+        grantEndlessRewards(0, endlessBest); // une récompense ajoutée après coup sous le record est donnée au chargement
         readNames(storage.get(KEY_GUIDES), seenGuides);
         readNames(storage.get(KEY_BINGOS), seenBingos);
         String savedSeen = storage.get(KEY_SEEN_CARDS);
@@ -516,6 +518,7 @@ public class PlayerProfile {
             Symbol reward = place.getReelReward();
             if (reward != null && !reels.contains(reward)) reels.add(reward);
         }
+        for (Symbol reward : EndlessRewards.reels()) if (!reels.contains(reward)) reels.add(reward);
         return reels;
     }
 
@@ -1645,11 +1648,50 @@ public class PlayerProfile {
      * @return {@code true} si c'est un nouveau record
      */
     public boolean recordEndlessFloor(int floor) {
-        if (admin || floor <= endlessBest) return false;
+        return winEndlessFloor(floor).record();
+    }
+
+    /**
+     * L'étage {@code floor} du mode sans fin est gagné : il devient le record s'il le dépasse, et chaque palier
+     * franchi pour la première fois donne sa récompense ({@link EndlessRewards}) : la carte rejoint la collection,
+     * le rouleau les rouleaux possédés. Jamais en mode ADMIN, dont les combats ne rapportent rien.
+     *
+     * @return le nouveau record (ou non) et les récompenses gagnées à l'instant
+     */
+    public EndlessWin winEndlessFloor(int floor) {
+        if (admin || floor <= endlessBest) return new EndlessWin(false, List.of());
+        List<EndlessRewards.Reward> rewards = grantEndlessRewards(endlessBest, floor);
         endlessBest = floor;
         save();
-        return true;
+        return new EndlessWin(true, rewards);
     }
+
+    /**
+     * Un étage du mode sans fin gagné.
+     *
+     * @param record  {@code true} s'il bat le record
+     * @param rewards récompenses des paliers franchis pour la première fois
+     */
+    public record EndlessWin(boolean record, List<EndlessRewards.Reward> rewards) { }
+
+    /** Donne les récompenses des paliers au-dessus de {@code fromFloor} jusqu'à {@code toFloor} pas encore possédées. */
+    private List<EndlessRewards.Reward> grantEndlessRewards(int fromFloor, int toFloor) {
+        List<EndlessRewards.Reward> granted = new ArrayList<>();
+        for (EndlessRewards.Reward reward : EndlessRewards.between(fromFloor, toFloor)) {
+            if (reward.isReel()) {
+                if (boughtReels.contains(reward.reel())) continue;
+                boughtReels.add(reward.reel());
+            } else {
+                if (collection.getOrDefault(reward.cardId(), 0) > 0) continue;
+                collection.put(reward.cardId(), 1);
+            }
+            granted.add(reward);
+        }
+        return granted;
+    }
+
+    /** @return le plus haut palier du mode sans fin atteint (un étage de boss gagné), ou 0. */
+    public int getEndlessCheckpoint() { return EndlessRewards.checkpoint(endlessBest); }
 
     // -------------------------------------------------------------------------
     // Cosmétiques

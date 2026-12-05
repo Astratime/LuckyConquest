@@ -6,6 +6,7 @@ import com.badlogic.gdx.Screen;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import fr.astratime.lucky.i18n.Lang;
 import fr.astratime.lucky.entities.Card;
+import fr.astratime.lucky.entities.tower.EndlessRewards;
 import fr.astratime.lucky.loaders.CardLoader;
 import fr.astratime.lucky.progress.CrashReport;
 import fr.astratime.lucky.progress.GdxProfileStorage;
@@ -155,6 +156,7 @@ public class LuckyGame extends Game {
         // Mode ADMIN : toutes les cartes à collectionner (celles des coffres, le profil les connaît déjà).
         List<String> catalog = new ArrayList<>(CardLoader.loadStartingCollection().keySet());
         catalog.addAll(CardLoader.loadBoutique().keySet());
+        catalog.addAll(EndlessRewards.cardIds()); // cartes des paliers du mode sans fin
         profile.setCatalog(catalog);
         List<Card> all = CardLoader.loadAll();
         profile.setUpgradable(all.stream().filter(Card::isUpgradable).map(Card::getId).toList());

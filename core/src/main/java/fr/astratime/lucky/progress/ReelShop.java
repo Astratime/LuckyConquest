@@ -105,6 +105,11 @@ public final class ReelShop {
                 + "Gagné en vidant le Palace des Neiges.");
             case GONG          -> Lang.t("Attaque 60. Une fois sur quatre, il étourdit un rouleau de l'ennemi : il ne tourne "
                 + "pas à son prochain tirage. Gagné en vidant le Temple du Destin.");
+            case PEAK          -> Lang.t("Attaque 150. Bouclier 150. Gains 75. Gagné au palier de l'étage 10 du mode sans fin.");
+            case LIGHTNING     -> Lang.t("Attaque 300. Ignore la défense. Gagnée au palier de l'étage 25 du mode sans fin.");
+            case THUNDER       -> Lang.t("Attaque 500. Une fois sur deux, il étourdit un rouleau de l'ennemi : il ne tourne "
+                + "pas à son prochain tirage. Gagné au palier de l'étage 40 du mode sans fin.");
+            case SUMMIT        -> Lang.t("Attaque 400. Bouclier 400. Gains 200. Gagné au palier de l'étage 50 du mode sans fin.");
             case DESCENT       -> Lang.t("Bingo du Roi démon. Au hasard : attaque 1000 et vampirisme. Ou bouclier 3000 "
                 + "et 30 % de ses PV max renvoyés. Ou gains 100, et l'ennemi frappe -50 % et joue 2 cartes.");
             case BINGO_LIGHT   -> Lang.t("Bingo de l'Apôtre de la Chance. Au hasard : attaque et bouclier 800. Ou bouclier "
