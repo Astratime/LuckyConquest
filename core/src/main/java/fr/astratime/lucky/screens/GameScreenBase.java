@@ -80,6 +80,7 @@ import fr.astratime.lucky.progress.PlayerProfile;
 import fr.astratime.lucky.views.AchievementToast;
 import fr.astratime.lucky.loaders.CardLoader;
 import fr.astratime.lucky.settings.AudioSettings;
+import fr.astratime.lucky.settings.AnimationSpeed;
 import fr.astratime.lucky.settings.VisualSettings;
 import fr.astratime.lucky.views.CombatJournalView;
 import fr.astratime.lucky.views.CardChoiceOverlay;
@@ -947,7 +948,13 @@ abstract class GameScreenBase extends ScreenAdapter {
      */
     float animationSpeed() {
         if (cutscene != null && cutscene.isPlaying() && cutscene.hasSoundtrack()) return 1f;
-        return settings.getAnimationSpeed().factor();
+        float chosen = settings.getAnimationSpeed().factor();
+        return fastForwardHeld() ? Math.max(chosen, AnimationSpeed.FAST_FORWARD) : chosen;
+    }
+
+    /** @return {@code true} tant que Maj est maintenue : les animations passent en accéléré (2026-12-02). */
+    static boolean fastForwardHeld() {
+        return Gdx.input.isKeyPressed(Input.Keys.SHIFT_LEFT) || Gdx.input.isKeyPressed(Input.Keys.SHIFT_RIGHT);
     }
 
     /** @return le décor de la vue de face : celui du donjon en Exploration, sinon le casino. */
