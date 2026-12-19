@@ -21,6 +21,7 @@ import fr.astratime.lucky.i18n.Lang;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Supplier;
 
 /**
  * Fenêtre « Lexique des règles » (Options > Jeu, et menu pause) : les mots du
@@ -28,6 +29,9 @@ import java.util.List;
  * sur deux colonnes. Quand un thème ne tient pas dans le cadre (petite
  * fenêtre), il passe sur plusieurs pages. « Retour », Échap (géré par
  * l'appelant via {@link #hide()}) ou un clic hors du cadre la ferment.
+ *
+ * <p>La même fenêtre montre aussi les <b>Crédits</b> ({@link Credits}) : un autre titre et
+ * d'autres thèmes, donnés au constructeur.</p>
  */
 public class LexiconOverlay implements Disposable {
 
@@ -65,9 +69,22 @@ public class LexiconOverlay implements Disposable {
     /** Premier mot de chaque page du thème affiché (recalculé à chaque mise en page). */
     private final List<Integer> pageStarts = new ArrayList<>();
     private Runnable onClose;
+    private final Supplier<String> titleText;
+    private final Supplier<List<Lexicon.Category>> source;
 
-    /** @param clickSound bruitage des boutons (onglets, pages, « Retour ») */
+    /** Lexique des règles. @param clickSound bruitage des boutons (onglets, pages, « Retour ») */
     public LexiconOverlay(HudTextures hud, CasinoButtons buttons, Sound clickSound) {
+        this(hud, buttons, clickSound, () -> Lang.t("LEXIQUE DES RÈGLES"), Lexicon::categories);
+    }
+
+    /**
+     * @param titleText titre de la fenêtre (relu à chaque ouverture : la langue a pu changer)
+     * @param source    thèmes et leurs mots (relus à chaque ouverture)
+     */
+    public LexiconOverlay(HudTextures hud, CasinoButtons buttons, Sound clickSound,
+                          Supplier<String> titleText, Supplier<List<Lexicon.Category>> source) {
+        this.titleText  = titleText;
+        this.source     = source;
         this.buttons    = buttons;
         this.clickSound = clickSound;
         veil = new Image(new TextureRegionDrawable(new TextureRegion(hud.pixel)));
@@ -106,8 +123,8 @@ public class LexiconOverlay implements Disposable {
     /** Ouvre la fenêtre sur le premier thème ; {@code onClose} à la fermeture. */
     public void show(Runnable onClose) {
         this.onClose = onClose;
-        categories = Lexicon.categories(); // relus à chaque ouverture : la langue a pu changer
-        title.setText(Lang.t("LEXIQUE DES RÈGLES"));
+        categories = source.get(); // relus à chaque ouverture : la langue a pu changer
+        title.setText(titleText.get());
         buttons.setText(back, Lang.t("Retour"));
         buttons.setText(previous, Lang.t("Précédent"));
         buttons.setText(next, Lang.t("Suivant"));

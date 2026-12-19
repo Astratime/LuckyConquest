@@ -48,6 +48,7 @@ import fr.astratime.lucky.views.AchievementsOverlay;
 import fr.astratime.lucky.views.BestiaryOverlay;
 import fr.astratime.lucky.views.CasinoButtons;
 import fr.astratime.lucky.views.GuideOverlay;
+import fr.astratime.lucky.views.Credits;
 import fr.astratime.lucky.views.LexiconOverlay;
 import fr.astratime.lucky.views.MenuDecor;
 import fr.astratime.lucky.views.MinimumScreenViewport;
@@ -140,6 +141,8 @@ public class MenuScreen extends ScreenAdapter {
     private BestiaryOverlay           bestiary;
     /** Lexique des règles (Options) ; créé à sa première ouverture. */
     private LexiconOverlay            lexicon;
+    /** Crédits (Options), dans la même fenêtre que le lexique ; créés à leur première ouverture. */
+    private LexiconOverlay            credits;
     private final Sound               achievementSound;
     private boolean                 leaving;
     /** L'accueil (ou le choix d'une partie) est affiché : aucune partie n'est encore choisie. */
@@ -383,6 +386,7 @@ public class MenuScreen extends ScreenAdapter {
         entries.add(new OptionsMenu.Entry(() -> Lang.f("Langue : {0}", Lang.get().label), toggleLanguage,
             direction -> toggleLanguage.run()));
         entries.add(OptionsMenu.Entry.button(Lang.t("Lexique des règles"), this::showLexicon));
+        entries.add(OptionsMenu.Entry.button(Lang.t("Crédits"), this::showCredits));
         if (home) return entries; // à l'accueil, aucune partie n'est encore choisie
         entries.add(OptionsMenu.Entry.button(Lang.t("Statistiques et succès"), this::showAchievements));
         entries.add(OptionsMenu.Entry.button(Lang.t("Bestiaire et collection"), this::showBestiary));
@@ -411,6 +415,18 @@ public class MenuScreen extends ScreenAdapter {
         }
         menu.setActive(false);
         lexicon.show(() -> { if (!leaving) menu.setActive(true); });
+        toast.toFront();
+        fade.toFront();
+    }
+
+    /** Ouvre les crédits ; le menu attend qu'ils se ferment. */
+    private void showCredits() {
+        if (credits == null) {
+            credits = new LexiconOverlay(hud, guideButtons, clickSound, () -> Lang.t("CRÉDITS"), Credits::categories);
+            stage.addActor(credits.getActor());
+        }
+        menu.setActive(false);
+        credits.show(() -> { if (!leaving) menu.setActive(true); });
         toast.toFront();
         fade.toFront();
     }
@@ -739,6 +755,14 @@ public class MenuScreen extends ScreenAdapter {
                     }
                     return !KeyboardNavigation.isNavigationKey(keycode);
                 }
+                if (credits != null && credits.isShown()) {
+                    if (keycode == Input.Keys.ESCAPE) {
+                        clickSound.play();
+                        credits.hide();
+                        return true;
+                    }
+                    return !KeyboardNavigation.isNavigationKey(keycode);
+                }
                 if (bestiary != null && bestiary.isShown()) {
                     if (keycode == Input.Keys.ESCAPE) {
                         clickSound.play();
@@ -770,6 +794,7 @@ public class MenuScreen extends ScreenAdapter {
         achievements.layout();
         if (bestiary != null) bestiary.layout();
         if (lexicon != null) lexicon.layout();
+        if (credits != null) credits.layout();
     }
 
     @Override
@@ -792,6 +817,7 @@ public class MenuScreen extends ScreenAdapter {
             bestiary.dispose();
         }
         if (lexicon != null) lexicon.dispose();
+        if (credits != null) credits.dispose();
         toast.dispose();
         achievementSound.dispose();
         croupier.dispose();
