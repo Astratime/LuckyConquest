@@ -9,7 +9,9 @@ import java.util.Map;
 
 /**
  * Les parties du joueur dans le jeu : {@link SaveSlots#COUNT} sauvegardes signées
- * ({@link SecureProfileStorage}) dans le dossier {@code .prefs} de l'utilisateur.
+ * ({@link SecureProfileStorage}) dans le dossier standard des données du système
+ * ({@link SaveLocation}, synchronisé par Steam Cloud) ; les parties d'avant, dans le
+ * dossier {@code .prefs} de l'utilisateur, y sont copiées au premier lancement.
  * L'ancien profil (préférences de libGDX, non signé) est repris dans l'emplacement 1
  * au premier lancement d'une version signée, puis effacé.
  */
@@ -25,9 +27,15 @@ public final class GdxProfileStorage {
 
     private GdxProfileStorage() {}
 
-    /** @return les emplacements de sauvegarde, dans le dossier {@code .prefs} de l'utilisateur. */
+    /**
+     * @return les emplacements de sauvegarde, dans le dossier standard du système
+     *         (les parties de l'ancien dossier {@code .prefs} y sont d'abord copiées s'il est vide)
+     */
     public static SaveSlots slots() {
-        return new SaveSlots(Gdx.files.external(SAVE_FOLDER).file().toPath());
+        SaveSlots slots = new SaveSlots(SaveLocation.standardFolder(System.getProperty("os.name", ""),
+            System.getenv(), Path.of(System.getProperty("user.home"))));
+        SaveLocation.migrate(new SaveSlots(Gdx.files.external(SAVE_FOLDER).file().toPath()), slots);
+        return slots;
     }
 
     /**
