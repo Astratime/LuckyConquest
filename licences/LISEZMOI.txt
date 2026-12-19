@@ -1,0 +1,38 @@
+Lucky Conquest - crédits et licences / credits and licenses
+============================================================
+
+Ce dossier accompagne le jeu. Il contient les licences des éléments de tiers
+qu'il utilise. The same list in English follows each entry.
+
+Police / Font
+-------------
+Jersey 10 - Copyright 2023 The Soft Type Project Authors
+(https://github.com/scfried/soft-type-jersey)
+SIL Open Font License 1.1 : OFL-Jersey10.txt
+
+Sons / Sounds
+-------------
+Kenney (https://kenney.nl) - Casino Audio, UI Audio : CC0 1.0 (domaine public / public domain).
+Les autres sons sont synthétisés pour le jeu. / Other sounds are synthesized for the game.
+
+Bibliothèques / Libraries
+-------------------------
+libGDX (https://libgdx.com) ............................. Apache 2.0 : Apache-2.0.txt
+gdx-controllers, Jamepad ................................ Apache 2.0 : Apache-2.0.txt
+  - SDL (dans Jamepad / inside Jamepad) ................. zlib : Zlib-SDL-GLFW.txt
+LWJGL 3 (https://www.lwjgl.org) ......................... BSD 3-Clause : LWJGL-BSD-3-Clause.txt
+  - GLFW ................................................ zlib : Zlib-SDL-GLFW.txt
+  - OpenAL Soft ......................................... LGPL 2.1 : LGPL-2.1.txt
+  - stb ................................................. domaine public / public domain
+  - jemalloc ............................................ BSD 2-Clause
+FreeType (https://freetype.org) ......................... FreeType License : FreeType-FTL.txt
+  Portions of this software are copyright (c) The FreeType Project (www.freetype.org).
+  All rights reserved.
+JLayer (lecture MP3 / MP3 decoding) ..................... LGPL 2.1 : LGPL-2.1.txt
+JOrbis (lecture OGG / OGG decoding) ..................... LGPL 2.1 : LGPL-2.1.txt
+  Ces bibliothèques LGPL sont livrées sans modification, dans leur forme d'origine.
+  These LGPL libraries are shipped unmodified. Sources :
+  https://github.com/libgdx/jlayer , http://www.jcraft.com/jorbis/ , https://openal-soft.org
+Java (Eclipse Temurin, https://adoptium.net) ............ GPL 2.0 + Classpath Exception
+  Le détail est dans le dossier « legal » du Java livré avec le jeu.
+  Details are in the "legal" folder of the bundled Java runtime.
