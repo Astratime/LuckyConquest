@@ -53,7 +53,7 @@ public class Lwjgl3Launcher {
         Lwjgl3ScreenModes.configure(configuration, new DisplaySettings(preferences).getScreenMode());
         //// You can change these files; they are in lwjgl3/src/main/resources/ .
         //// They can also be loaded from the root of assets/ .
-        configuration.setWindowIcon("libgdx128.png", "libgdx64.png", "libgdx32.png", "libgdx16.png");
+        configuration.setWindowIcon("window_icon128.png", "window_icon64.png", "window_icon32.png", "window_icon16.png");
 
         //// This could improve compatibility with Windows machines with buggy OpenGL drivers, Macs
         //// with Apple Silicon that have to emulate compatibility with OpenGL anyway, and more.
