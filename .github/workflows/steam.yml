@@ -1,0 +1,85 @@
+name: Steam
+
+# Fabrique la version Steam du jeu (-Psteam : pas de mode ADMIN ; -Pobfuscate :
+# assets brouillés, code obfusqué) et prépare les 3 dépôts SteamPipe
+# (Windows, Linux/Steam Deck, Mac universel), avec le dossier licences/.
+#
+#  - Lancement à la main (Actions > Steam > Run workflow) : les dépôts sont à
+#    télécharger en bas de la page de l'exécution (LuckyConquest-steam-depots).
+#  - Case « Envoyer sur Steam » cochée : la build part aussi sur Steam, sur la
+#    branche choisie (beta par défaut), si les réglages du dépôt GitHub sont faits :
+#      variable STEAM_APP_ID          (Settings > Secrets and variables > Actions > Variables)
+#      secrets  STEAM_USERNAME, STEAM_CONFIG_VDF   (voir steam/LISEZMOI.md)
+#    Les numéros des dépôts Steam sont App ID + 1 (Windows), + 2 (Mac), + 3 (Linux),
+#    ceux que Steamworks propose par défaut.
+
+on:
+  workflow_dispatch:
+    inputs:
+      upload:
+        description: Envoyer sur Steam
+        type: boolean
+        default: false
+      branch:
+        description: Branche Steam (beta conseillé ; la branche par défaut se règle dans Steamworks)
+        type: string
+        default: beta
+
+jobs:
+  package:
+    name: ${{ matrix.name }}
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        include:
+          - { target: WinX64,   name: Windows }
+          - { target: MacM1,    name: Mac Apple Silicon }
+          - { target: MacX64,   name: Mac Intel }
+          - { target: LinuxX64, name: Linux }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Fabrication
+        run: ./gradlew :lwjgl3:package${{ matrix.target }} -Psteam -Pobfuscate
+      - uses: actions/upload-artifact@v7
+        with:
+          name: zip-${{ matrix.target }}
+          path: lwjgl3/build/construo/dist/*.zip
+          retention-days: 3
+
+  depots:
+    name: Dépôts Steam
+    needs: package
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: zip-*
+          path: zips
+      - name: Préparation des dépôts
+        run: tools/steam/depots.sh zips steam-depots
+      # Une archive tar garde les droits d'exécution (lanceurs Linux et Mac).
+      - name: Archive
+        run: tar -czf LuckyConquest-steam-depots.tar.gz -C steam-depots windows linux mac
+      - uses: actions/upload-artifact@v7
+        with:
+          path: LuckyConquest-steam-depots.tar.gz
+          archive: false
+      - name: Envoi sur Steam
+        if: ${{ inputs.upload && vars.STEAM_APP_ID != '' }}
+        uses: game-ci/steam-deploy@v3
+        with:
+          username: ${{ secrets.STEAM_USERNAME }}
+          configVdf: ${{ secrets.STEAM_CONFIG_VDF }}
+          appId: ${{ vars.STEAM_APP_ID }}
+          buildDescription: ${{ github.sha }}
+          rootPath: steam-depots
+          depot1Path: windows
+          depot2Path: mac
+          depot3Path: linux
+          releaseBranch: ${{ inputs.branch }}
