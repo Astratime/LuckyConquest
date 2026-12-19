@@ -36,6 +36,9 @@ dependencies {
   // Manettes sur ordinateur (SDL via Jamepad : Windows, Mac, Linux, Steam Deck).
   implementation "com.badlogicgames.gdx-controllers:gdx-controllers-desktop:$gdxControllersVersion"
   implementation "com.badlogicgames.gdx:gdx-backend-lwjgl3:$gdxVersion"
+  // Steam (succès, overlay) ; sans client Steam, le jeu tourne comme avant.
+  implementation "com.code-disaster.steamworks4j:steamworks4j:$steamworks4jVersion"
+  implementation "com.code-disaster.steamworks4j:steamworks4j-lwjgl3:$steamworks4jVersion"
   implementation "com.badlogicgames.gdx:gdx-freetype-platform:$gdxVersion:natives-desktop"
   implementation "com.badlogicgames.gdx:gdx-platform:$gdxVersion:natives-desktop"
   implementation project(':core')

@@ -656,6 +656,14 @@ public class PlayerProfile {
 
     private static final String HARD_SUFFIX = "#D";
 
+    /** Prévenu de chaque succès atteint (les succès Steam suivent ceux du jeu). */
+    private java.util.function.Consumer<Achievement> achievementListener = achievement -> { };
+
+    /** @param listener prévenu de chaque succès atteint à partir de maintenant ({@code null} : personne) */
+    public void setAchievementListener(java.util.function.Consumer<Achievement> listener) {
+        achievementListener = listener != null ? listener : achievement -> { };
+    }
+
     /** @return {@code true} si le succès {@code achievement} est atteint (sa récompense versée). */
     public boolean isUnlocked(Achievement achievement) { return achievements.contains(achievement); }
 
@@ -674,6 +682,7 @@ public class PlayerProfile {
             achievements.add(achievement);
             receive(achievement.getReward());
             unlocked.add(achievement);
+            achievementListener.accept(achievement);
         }
         if (!unlocked.isEmpty()) save();
         return unlocked;

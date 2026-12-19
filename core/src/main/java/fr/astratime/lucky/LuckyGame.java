@@ -8,6 +8,8 @@ import fr.astratime.lucky.i18n.Lang;
 import fr.astratime.lucky.entities.Card;
 import fr.astratime.lucky.entities.tower.EndlessRewards;
 import fr.astratime.lucky.loaders.CardLoader;
+import fr.astratime.lucky.platform.StorePlatform;
+import fr.astratime.lucky.progress.Achievement;
 import fr.astratime.lucky.progress.CrashReport;
 import fr.astratime.lucky.progress.GdxProfileStorage;
 import fr.astratime.lucky.progress.SaveSlots;
@@ -44,6 +46,8 @@ public class LuckyGame extends Game {
     private int slot;
     /** Collection, deck et pièces du joueur, gardés d'une partie à l'autre (ceux de l'emplacement {@link #slot}). */
     private PlayerProfile profile;
+    /** Boutique qui a lancé le jeu (Steam) : ses succès suivent ceux du jeu. */
+    private StorePlatform storePlatform = StorePlatform.NONE;
     /** Messages à dire au lancement, déjà traduits (voir {@link #takeNotice()}). */
     private final List<String> notices = new ArrayList<>();
     /** Message sur la sauvegarde de la partie chargée (refusée ou reprise de sa copie), déjà traduit. */
@@ -163,6 +167,24 @@ public class LuckyGame extends Game {
         // Les cartes des archétypes pas encore vendues : le mode ADMIN les donne, en attendant les donjons des futurs lieux.
         profile.setAdminOnlyCards(all.stream().filter(card -> card.getArchetype() != null).map(Card::getId).toList());
         profile.setAdmin(admin);
+        // Succès Steam : ceux déjà atteints dans cette partie (anciennes parties comprises), puis les suivants.
+        for (Achievement achievement : Achievement.values()) {
+            if (profile.isUnlocked(achievement)) storePlatform.unlock(achievement.name());
+        }
+        profile.setAchievementListener(achievement -> storePlatform.unlock(achievement.name()));
+    }
+
+    /**
+     * Pose la boutique qui a lancé le jeu (Steam), à appeler avant la création du jeu.
+     * Sans appel, le jeu tourne sans boutique ({@link StorePlatform#NONE}).
+     */
+    public void setStorePlatform(StorePlatform platform) {
+        storePlatform = platform != null ? platform : StorePlatform.NONE;
+    }
+
+    /** @return la boutique qui a lancé le jeu ({@link StorePlatform#NONE} hors de Steam). */
+    public StorePlatform getStorePlatform() {
+        return storePlatform;
     }
 
     /**
@@ -186,6 +208,7 @@ public class LuckyGame extends Game {
      */
     @Override
     public void render() {
+        storePlatform.update();
         if (keyboard != null) keyboard.install();
         if (gamepad != null) gamepad.update(com.badlogic.gdx.Gdx.graphics.getDeltaTime());
         // N coupe ou remet tout le son, sur tous les écrans (même place en AZERTY et QWERTY ; 2026-12-02)
@@ -211,6 +234,7 @@ public class LuckyGame extends Game {
         assets.dispose();
         batch.dispose();
         if (gamepad != null) gamepad.dispose();
+        storePlatform.dispose();
     }
 
     /**

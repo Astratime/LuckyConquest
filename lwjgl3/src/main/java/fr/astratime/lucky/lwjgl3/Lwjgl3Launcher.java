@@ -13,6 +13,8 @@ import fr.astratime.lucky.settings.DisplaySettings;
 public class Lwjgl3Launcher {
     public static void main(String[] args) {
         if (StartupHelper.startNewJvmIfRequired()) return; // This handles macOS support and helps on Windows.
+        // Ouvert hors de Steam alors que le jeu y est vendu : Steam le relance (dès que l'App ID est connu).
+        if (SteamStore.restartThroughSteamIfNeeded()) return;
         // Plantage : l'erreur est écrite dans ~/.prefs/lucky-conquest-crash.log, et le Croupier le dira au prochain lancement.
         try {
             createApplication();
@@ -24,6 +26,7 @@ public class Lwjgl3Launcher {
 
     private static Lwjgl3Application createApplication() {
         LuckyGame game = new LuckyGame(new Lwjgl3ScreenModes());
+        game.setStorePlatform(SteamStore.start()); // Steam : succès et overlay ; sans Steam, rien ne change
         Lwjgl3ApplicationConfiguration configuration = getDefaultConfiguration();
         // Fenêtre quittée (autre fenêtre active, ou réduite) : pause du combat et son coupé ; retrouvée : le son revient.
         configuration.setWindowListener(new Lwjgl3WindowAdapter() {
