@@ -57,10 +57,17 @@ Le jeu n'est pas signé :
 - sur **Windows**, SmartScreen demande de confirmer (*Informations complémentaires* > *Exécuter quand même*) ;
 - sur **macOS**, le premier lancement se fait par clic droit > *Ouvrir*.
 
-Le jeu garde trois parties, dans `~/.prefs/lucky-conquest-save` (emplacement 1, celui des
-versions d'avant), `lucky-conquest-save-2` et `lucky-conquest-save-3` (dans le dossier de
-l'utilisateur), chacune avec une copie de secours `.bak`. Les fichiers sont signés : modifiés à
-la main, ils sont refusés. Les options (affichage, son, langue) sont communes aux trois parties.
+Le jeu garde trois parties (`lucky-conquest-save`, `lucky-conquest-save-2`, `lucky-conquest-save-3`,
+chacune avec une copie de secours `.bak`) dans le dossier de données du système, celui que Steam
+Cloud synchronise :
+- Windows : `%APPDATA%\LuckyConquest` ;
+- macOS : `~/Library/Application Support/LuckyConquest` ;
+- Linux et Steam Deck : `~/.local/share/LuckyConquest` (ou `$XDG_DATA_HOME/LuckyConquest`).
+
+Les parties des versions d'avant (dans `~/.prefs`) y sont copiées au premier lancement ; l'ancien
+dossier n'est pas effacé. Les fichiers sont signés : modifiés à la main, ils sont refusés. Les
+options (affichage, son, langue), les journaux et le rapport de plantage restent dans `~/.prefs`,
+communs aux trois parties.
 
 ## Jouer à la manette
 

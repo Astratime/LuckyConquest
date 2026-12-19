@@ -37,6 +37,23 @@ public final class SaveSlots {
         this.folder = folder;
     }
 
+    /** @return le dossier des sauvegardes */
+    public Path folder() { return folder; }
+
+    /**
+     * @return les noms de tous les fichiers des parties (sauvegarde et copie de secours de
+     *         chaque emplacement, dernier emplacement joué), présents ou non
+     */
+    public List<String> fileNames() {
+        List<String> names = new ArrayList<>();
+        for (int slot = 1; slot <= COUNT; slot++) {
+            names.add(file(slot).getFileName().toString());
+            names.add(backup(slot).getFileName().toString());
+        }
+        names.add(LAST_NAME);
+        return names;
+    }
+
     /** @return le fichier de la sauvegarde de l'emplacement {@code slot} (1 : celui d'avant les emplacements). */
     public Path file(int slot) {
         check(slot);
