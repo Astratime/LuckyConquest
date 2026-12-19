@@ -5,6 +5,7 @@ import com.badlogic.gdx.backends.lwjgl3.Lwjgl3Application;
 import com.badlogic.gdx.backends.lwjgl3.Lwjgl3ApplicationConfiguration;
 import com.badlogic.gdx.backends.lwjgl3.Lwjgl3Preferences;
 import com.badlogic.gdx.backends.lwjgl3.Lwjgl3WindowAdapter;
+import fr.astratime.lucky.Edition;
 import fr.astratime.lucky.LuckyGame;
 import fr.astratime.lucky.progress.CrashReport;
 import fr.astratime.lucky.settings.DisplaySettings;
@@ -13,6 +14,8 @@ import fr.astratime.lucky.settings.DisplaySettings;
 public class Lwjgl3Launcher {
     public static void main(String[] args) {
         if (StartupHelper.startNewJvmIfRequired()) return; // This handles macOS support and helps on Windows.
+        // Version Steam (fabriquée avec -Psteam) : le marqueur est dans le .jar, le mode ADMIN disparaît.
+        if (Lwjgl3Launcher.class.getResource(Edition.STEAM_MARKER) != null) Edition.markSteam();
         // Plantage : l'erreur est écrite dans ~/.prefs/lucky-conquest-crash.log, et le Croupier le dira au prochain lancement.
         try {
             createApplication();

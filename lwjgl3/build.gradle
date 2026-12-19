@@ -223,6 +223,24 @@ if(enableGraalNative == 'true') {
 //
 // Sans le flag, rien ne change : le jeu se lance et se développe comme avant.
 // =============================================================================
+// =============================================================================
+// Version Steam (activée avec -Psteam) : ajoute le marqueur lucky-edition-steam
+// au .jar ; le lanceur passe alors le jeu en édition Steam (pas de mode ADMIN,
+// voir fr.astratime.lucky.Edition). Sans le flag, rien ne change.
+// =============================================================================
+if (project.hasProperty('steam')) {
+  def steamMarkerDir = layout.buildDirectory.dir('generated/steam-edition')
+  tasks.register('steamEditionMarker') {
+    outputs.dir steamMarkerDir
+    doLast {
+      def dir = steamMarkerDir.get().asFile
+      dir.mkdirs()
+      new File(dir, 'lucky-edition-steam').text = 'steam\n'
+    }
+  }
+  sourceSets.main.resources.srcDir(files(steamMarkerDir).builtBy('steamEditionMarker'))
+}
+
 def obfuscate = project.hasProperty('obfuscate')
 
 // Brouille les assets copiés dans les ressources, juste avant la mise en .jar.
