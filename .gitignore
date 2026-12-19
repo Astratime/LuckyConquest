@@ -166,3 +166,5 @@ Thumbs.db
 ## Git patches
 /patches/*
 __pycache__/
+steam_appid.txt
+assets/steam_appid.txt
