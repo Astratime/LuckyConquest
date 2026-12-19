@@ -68,13 +68,13 @@ public final class AssetScrambler {
 
     /**
      * Fichiers laissés en clair bien qu'ayant une extension brouillable : les
-     * icônes de la fenêtre ({@code libgdx*.png}) sont lues par le backend LWJGL3
+     * icônes de la fenêtre ({@code window_icon*.png}) sont lues par le backend LWJGL3
      * à la création de la fenêtre, AVANT que {@link ObfuscatedFiles} ne soit
      * posé ; brouillées, elles seraient illisibles au lancement.
      */
     private static boolean isReadBeforeLayer(String name) {
         String file = name.substring(name.replace('\\', '/').lastIndexOf('/') + 1).toLowerCase(Locale.ROOT);
-        return file.startsWith("libgdx") && file.endsWith(".png");
+        return file.startsWith("window_icon") && file.endsWith(".png");
     }
 
     private AssetScrambler() {}

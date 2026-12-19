@@ -32,6 +32,7 @@ class AssetScramblerTest {
         assertTrue(AssetScrambler.shouldScramble("assets.txt"));
         assertFalse(AssetScrambler.shouldScramble("music/boss/comete.mp3"));
         assertFalse(AssetScrambler.shouldScramble("fonts/jersey.ttf"));
+        assertFalse(AssetScrambler.shouldScramble("window_icon32.png"));
     }
 
     @Test
