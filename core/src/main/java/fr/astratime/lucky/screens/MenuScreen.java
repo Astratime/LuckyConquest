@@ -1,5 +1,6 @@
 package fr.astratime.lucky.screens;
 
+import fr.astratime.lucky.Edition;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input;
 import com.badlogic.gdx.InputAdapter;
@@ -387,6 +388,7 @@ public class MenuScreen extends ScreenAdapter {
         entries.add(OptionsMenu.Entry.button(Lang.t("Statistiques et succès"), this::showAchievements));
         entries.add(OptionsMenu.Entry.button(Lang.t("Bestiaire et collection"), this::showBestiary));
         entries.add(OptionsMenu.Entry.button(Lang.t("Rejouer le tutoriel"), this::onTutorial));
+        if (!Edition.isAdminAvailable()) return entries; // version Steam : pas de mode ADMIN
         PlayerProfile profile = luckyGame.getProfile();
         Runnable toggleAdmin = () -> profile.setAdmin(!profile.isAdmin());
         entries.add(new OptionsMenu.Entry(() -> Lang.f("Mode ADMIN : {0}",

@@ -1,5 +1,6 @@
 package fr.astratime.lucky.progress;
 
+import fr.astratime.lucky.Edition;
 import fr.astratime.lucky.entities.BigNumber;
 import fr.astratime.lucky.entities.BonusPot;
 import fr.astratime.lucky.entities.Card;
@@ -490,6 +491,7 @@ public class PlayerProfile {
      * n'est jamais modifiée par ce changement.
      */
     public void setAdmin(boolean admin) {
+        admin = admin && Edition.isAdminAvailable(); // jamais de mode ADMIN dans la version Steam
         if (this.admin == admin) return;
         this.admin = admin;
         loadAdminLoadout();
