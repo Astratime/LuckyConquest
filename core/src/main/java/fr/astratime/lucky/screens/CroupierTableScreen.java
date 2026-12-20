@@ -1,5 +1,6 @@
 package fr.astratime.lucky.screens;
 
+import fr.astratime.lucky.input.InputHints;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input;
 import com.badlogic.gdx.Screen;
@@ -242,7 +243,7 @@ public class CroupierTableScreen extends CasinoMenuScreen {
         collectionHead = new Label(Lang.t("MA COLLECTION"), new Label.LabelStyle(headFont, Color.WHITE));
         deckHead       = new Label(Lang.t("MON DECK"), new Label.LabelStyle(headFont, Color.WHITE));
         counter        = new Label("", new Label.LabelStyle(counterFont, Color.WHITE));
-        hint = new Label(Lang.t("Clic gauche : ajouter. Clic droit : retirer."), new Label.LabelStyle(hintFont, Color.WHITE));
+        hint = new Label(InputHints.isPad() ? Lang.t("A : ajouter. X : retirer.") : Lang.t("Clic gauche : ajouter. Clic droit : retirer."), new Label.LabelStyle(hintFont, Color.WHITE));
 
         buildCollection();
         scroll = new ScrollPane(grid);
@@ -378,7 +379,7 @@ public class CroupierTableScreen extends CasinoMenuScreen {
         steps.add(GuideOverlay.Step.action(Lang.t("Retire une carte : clique sur une ligne de ton deck."),
                 () -> GuideOverlay.boundsOf(deckPanel), () -> draft.size() < before[0])
             .onStart(() -> before[0] = draft.size()));
-        steps.add(GuideOverlay.Step.action(Lang.t("Ajoute une carte : clic gauche sur une carte de ta collection. Clic droit l'enlève du deck."),
+        steps.add(GuideOverlay.Step.action((InputHints.isPad() ? Lang.t("Ajoute une carte : A sur une carte de ta collection. X l'enlève du deck.") : Lang.t("Ajoute une carte : clic gauche sur une carte de ta collection. Clic droit l'enlève du deck.")),
                 () -> GuideOverlay.boundsOf(collectionPanel), () -> draft.size() > before[0])
             .onStart(() -> before[0] = draft.size()));
         steps.add(GuideOverlay.Step.say(Lang.f("Quand tu as {0} exemplaires d'une carte, FUSIONNER apparaît dessus. Pour {1} "
@@ -1018,7 +1019,7 @@ public class CroupierTableScreen extends CasinoMenuScreen {
             hint.setText(draft.isComplete() ? (machineDraft.isComplete() ? Lang.t("Le deck est prêt.") : Lang.t("Le deck est prêt. La machine n'est pas complète."))
                 : size < PlayerProfile.DECK_SIZE ? Lang.n(PlayerProfile.DECK_SIZE - size, "Encore {0} carte à choisir.",
                     "Encore {0} cartes à choisir.", PlayerProfile.DECK_SIZE - size)
-                : Lang.t("Clic droit : retirer une carte."));
+                : (InputHints.isPad() ? Lang.t("X : retirer une carte.") : Lang.t("Clic droit : retirer une carte.")));
         }
 
         deckList.clearChildren();

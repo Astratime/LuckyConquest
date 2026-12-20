@@ -1,5 +1,6 @@
 package fr.astratime.lucky.views;
 
+import fr.astratime.lucky.input.InputHints;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
@@ -182,7 +183,7 @@ public class CardDetailOverlay implements Disposable {
             info.add(wrapped("- " + part)).width(INFO_WIDTH).left().padTop(LINE_GAP);
             info.row();
         }
-        info.add(label(Lang.t("Clic ou Échap pour fermer"), hintFont)).left().padTop(LINE_GAP * 4);
+        info.add(label((InputHints.isPad() ? Lang.t("A ou B pour fermer") : Lang.t("Clic ou Échap pour fermer")), hintFont)).left().padTop(LINE_GAP * 4);
         panel.add(info).width(INFO_WIDTH).top();
 
         layout();

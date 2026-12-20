@@ -1,5 +1,6 @@
 package fr.astratime.lucky.views;
 
+import fr.astratime.lucky.input.InputHints;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
@@ -125,7 +126,7 @@ public class DungeonRewardsOverlay implements Disposable {
         }
         panel.add(columns).width(inner).left().padTop(LINE_GAP * 3);
         panel.row();
-        panel.add(label(Lang.t("Clic ou Échap pour fermer"), hintFont)).left().padTop(LINE_GAP * 5);
+        panel.add(label((InputHints.isPad() ? Lang.t("A ou B pour fermer") : Lang.t("Clic ou Échap pour fermer")), hintFont)).left().padTop(LINE_GAP * 5);
 
         layout();
         root.clearActions();

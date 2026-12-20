@@ -1,5 +1,6 @@
 package fr.astratime.lucky.screens;
 
+import fr.astratime.lucky.input.InputHints;
 import com.badlogic.gdx.math.Rectangle;
 import fr.astratime.lucky.entities.Card;
 import fr.astratime.lucky.entities.SpinEconomy;
@@ -166,7 +167,7 @@ final class TutorialDirector {
                 steps.add(say(Lang.t("Tes gains montent. Tu en avais 500 au départ. Chaque tirage en coûte 100."), board::gains));
                 steps.add(say(Lang.t("Deux symboles pareils sur les rouleaux rapportent des gains. Trois, un Bingo, bien plus. "
                     + "Tes gains servent aussi à l'échoppe."), board::gains));
-                steps.add(play(Lang.t("Survole une carte pour lire son effet. Clic droit : sa fiche. Joue le 7 de Trèfle."),
+                steps.add(play((InputHints.isPad() ? Lang.t("Pointe une carte pour lire son effet. X : sa fiche. Joue le 7 de Trèfle.") : Lang.t("Survole une carte pour lire son effet. Clic droit : sa fiche. Joue le 7 de Trèfle.")),
                     Set.of(TutorialRun.CLUB_SEVEN), 1));
                 steps.add(spin(Lang.t("Tes cartes sont posées. Lance la machine. Elle te prend 100 gains."), TutorialRun.rigged(1)));
             }

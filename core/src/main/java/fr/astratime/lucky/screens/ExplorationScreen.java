@@ -1,5 +1,6 @@
 package fr.astratime.lucky.screens;
 
+import fr.astratime.lucky.input.InputHints;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input;
 import com.badlogic.gdx.graphics.Color;
@@ -436,7 +437,7 @@ public class ExplorationScreen extends CasinoMenuScreen {
         for (Dungeon.Loot loot : dungeon.getLoot()) {
             text.append('\n').append(Lang.f("{0} {1} %", cardNames.get(loot.cardId()), loot.percent()));
         }
-        text.append("\n\n").append(Lang.t("Clic droit ou R : détail des récompenses."));
+        text.append("\n\n").append((InputHints.isPad() ? Lang.t("X : détail des récompenses.") : Lang.t("Clic droit ou R : détail des récompenses.")));
         dungeonText.setText(text);
         for (Actor actor : List.of(dungeonName, dungeonText)) {
             actor.clearActions();
