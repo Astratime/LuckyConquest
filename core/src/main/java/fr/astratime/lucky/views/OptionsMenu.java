@@ -189,6 +189,31 @@ public class OptionsMenu implements Disposable {
         layout(centerX, centerY);
     }
 
+    /** Espace entre deux options : {@link #OPTION_GAP}, ou moins quand la page doit tenir sous le titre. */
+    private float rowGap = OPTION_GAP;
+
+    /**
+     * Resserre (ou remet) l'espace entre les options, pour que le panneau tienne en
+     * {@code maxHeight} unités de haut ; jamais plus que l'espace normal, jamais moins que 0.
+     *
+     * @return la hauteur du panneau une fois resserré
+     */
+    public float fitHeight(float maxHeight) {
+        int rows = Math.max(options.size(), tabsShown == null ? 0 : tabsShown.rows());
+        float fixed = panelHeight(rows, 0f);
+        rowGap = rows <= 1 ? OPTION_GAP : Math.max(0f, Math.min(OPTION_GAP, (maxHeight - fixed) / (rows - 1)));
+        return panelHeight(rows, rowGap);
+    }
+
+    /** Remet l'espace normal entre les options. */
+    public void resetGap() { rowGap = OPTION_GAP; }
+
+    private float panelHeight(int rows, float gap) {
+        float tabsH    = tabs.isEmpty() ? 0f : TABS_SPACE;
+        float captionH = (caption.isVisible() ? CAPTION_SPACE : 0f) + tabsH;
+        return rows * OPTION_HEIGHT + Math.max(0, rows - 1) * gap + captionH + PANEL_PAD * 2f;
+    }
+
     /** Hauteur d'une option et de l'espace qui la suit. */
     public static final float OPTION_STEP = OPTION_HEIGHT + OPTION_GAP;
 
@@ -205,7 +230,7 @@ public class OptionsMenu implements Disposable {
         centerX = x;
         centerY = y;
         int   rows        = Math.max(options.size(), tabsShown == null ? 0 : tabsShown.rows());
-        float listHeight  = rows * OPTION_HEIGHT + Math.max(0, rows - 1) * OPTION_GAP;
+        float listHeight  = rows * OPTION_HEIGHT + Math.max(0, rows - 1) * rowGap;
         float tabsH       = tabs.isEmpty() ? 0f : TABS_SPACE;
         float captionH    = (caption.isVisible() ? CAPTION_SPACE : 0f) + tabsH;
         float panelWidth  = OPTION_WIDTH + PANEL_SIDE * 2f;
@@ -229,7 +254,7 @@ public class OptionsMenu implements Disposable {
         float optionY = panelY + panelHeight - PANEL_PAD - captionH - OPTION_HEIGHT;
         for (MenuOption option : options) {
             option.setPosition(x - OPTION_WIDTH / 2f, optionY);
-            optionY -= OPTION_HEIGHT + OPTION_GAP;
+            optionY -= OPTION_HEIGHT + rowGap;
         }
     }
 
