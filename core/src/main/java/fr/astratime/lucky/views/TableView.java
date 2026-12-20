@@ -1,5 +1,6 @@
 package fr.astratime.lucky.views;
 
+import fr.astratime.lucky.input.InputHints;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.g2d.Batch;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
@@ -157,6 +158,9 @@ public class TableView {
             Label number = new Label(String.valueOf(i + 1), style);
             number.setTouchable(Touchable.disabled);
             number.pack();
+            // Touches 1 à 8 : inutiles à la manette, cachées tant qu'elle sert (Steam Deck).
+            number.addAction(com.badlogic.gdx.scenes.scene2d.actions.Actions.forever(
+                com.badlogic.gdx.scenes.scene2d.actions.Actions.run(() -> number.setVisible(!InputHints.isPad()))));
             group.addActorAfter(cardSlots.get(i), number);
             slotNumbers.add(number);
         }

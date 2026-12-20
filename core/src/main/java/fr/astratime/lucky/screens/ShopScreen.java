@@ -1,5 +1,6 @@
 package fr.astratime.lucky.screens;
 
+import fr.astratime.lucky.input.InputHints;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input;
 import com.badlogic.gdx.audio.Sound;
@@ -255,8 +256,9 @@ public class ShopScreen extends CasinoMenuScreen {
             () -> GuideOverlay.boundsOf(tabButtons.get(Tab.CARTES.ordinal())), () -> tab == Tab.CARTES));
         steps.add(GuideOverlay.Step.action(Lang.t("Clique sur une carte pour la choisir."),
             () -> GuideOverlay.boundsOf(panel), () -> tab == Tab.CARTES && selected != null));
-        steps.add(GuideOverlay.Step.say(Lang.t("Son prix et son effet s'affichent ici. Acheter la paie : elle rejoint ta collection. Clic droit "
-            + "sur un article : sa fiche complète."), this::detailBounds));
+        steps.add(GuideOverlay.Step.say((InputHints.isPad() ? Lang.t("Son prix et son effet s'affichent ici. Acheter la paie : elle rejoint ta collection. X "
+            + "sur un article : sa fiche complète.") : Lang.t("Son prix et son effet s'affichent ici. Acheter la paie : elle rejoint ta collection. Clic droit "
+            + "sur un article : sa fiche complète.")), this::detailBounds));
         steps.add(GuideOverlay.Step.say(Lang.t("Les cartes les plus fortes s'ouvrent quand tu vides un lieu en mode difficile."),
             () -> GuideOverlay.boundsOf(panel)));
         steps.add(GuideOverlay.Step.action(Lang.t("Ouvre l'onglet Rouleau."),

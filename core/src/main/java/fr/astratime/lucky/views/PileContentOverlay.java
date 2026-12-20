@@ -1,5 +1,6 @@
 package fr.astratime.lucky.views;
 
+import fr.astratime.lucky.input.InputHints;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
@@ -85,7 +86,7 @@ public class PileContentOverlay implements Disposable {
         Label.LabelStyle style = new Label.LabelStyle(font, Color.WHITE);
         title = new Label("", style);
         title.setFontScale(1.5f);
-        hint  = new Label(Lang.t("Clic sur une carte : sa fiche. Ailleurs (ou Echap) : fermer"), new Label.LabelStyle(font, Color.LIGHT_GRAY));
+        hint  = new Label(InputHints.isPad() ? Lang.t("A sur une carte : sa fiche. Ailleurs (ou B) : fermer") : Lang.t("Clic sur une carte : sa fiche. Ailleurs (ou Echap) : fermer"), new Label.LabelStyle(font, Color.LIGHT_GRAY));
 
         scrollPane = new ScrollPane(grid);
         scrollPane.setScrollingDisabled(true, false);

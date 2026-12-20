@@ -1,4 +1,5 @@
 {
+  "A ou B pour fermer": "A or B to close",
   "Au bout du convoi, l'or de la comète voyage sous clé. Quelqu'un est déjà monté sur le toit.": "At the end of the train, the comet's gold travels under lock. Someone has already climbed onto the roof.",
   "Au coeur du temple, une idole d'or attend. Elle se souvient de chaque coup de chance. Et elle fait payer.": "At the heart of the temple, a golden idol waits. It remembers every stroke of luck. And it makes you pay.",
   "Au dernier étage, le champagne ne dégèle jamais. Le prince y donne une fête qui dure depuis cent ans.": "On the top floor, the champagne never thaws. The prince throws a party there that has lasted a hundred years.",
@@ -222,6 +223,7 @@
   "Volcan": "Volcano",
   "Wagon bondé": "Crowded car",
   "Wagon-lit": "Sleeper",
+  "X : détail des récompenses.": "X: rewards detail.",
   "{0} TERMINÉ !": "{0} CLEARED!",
   "À la fin de ce tour, une explosion te retire {0} % de tes PV max. Ton bouclier te protège.": "At the end of this turn, an explosion takes {0}% of your max HP. Your shield protects you.",
   "Ça sent l'or. Le Soldat de Trèfle compte les pièces. Le Roi de Trèfle les garde toutes.": "It smells of gold. The Soldier of Clubs counts the coins. The King of Clubs keeps them all."

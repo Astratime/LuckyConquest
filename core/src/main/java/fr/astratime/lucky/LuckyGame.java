@@ -187,6 +187,9 @@ public class LuckyGame extends Game {
     @Override
     public void render() {
         if (keyboard != null) keyboard.install();
+        if (com.badlogic.gdx.Gdx.input.isKeyJustPressed(com.badlogic.gdx.Input.Keys.ANY_KEY)) {
+            fr.astratime.lucky.input.InputHints.useMouseAndKeyboard();
+        }
         if (gamepad != null) gamepad.update(com.badlogic.gdx.Gdx.graphics.getDeltaTime());
         // N coupe ou remet tout le son, sur tous les écrans (même place en AZERTY et QWERTY ; 2026-12-02)
         if (com.badlogic.gdx.Gdx.input.isKeyJustPressed(com.badlogic.gdx.Input.Keys.N)) {

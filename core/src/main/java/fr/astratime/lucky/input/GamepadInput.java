@@ -108,6 +108,9 @@ public final class GamepadInput implements Disposable {
     // Lecture des manettes
     // -------------------------------------------------------------------------
 
+    /** La manette a servi pendant cette image (sa propre façon de placer le pointeur ne compte pas comme la souris). */
+    private boolean padUsedNow;
+
     /** Lit les manettes et agit sur l'écran actif. À appeler une fois par image. */
     public void update(float delta) {
         time += delta;
@@ -151,6 +154,9 @@ public final class GamepadInput implements Disposable {
                 scroll += Math.max(0f, pad.getAxis(AXIS_TRIGGER_RIGHT)) - Math.max(0f, pad.getAxis(AXIS_TRIGGER_LEFT));
             }
         }
+        padUsedNow = Math.abs(rightX) > DEAD_ZONE || Math.abs(rightY) > DEAD_ZONE || Math.abs(scroll) > DEAD_ZONE;
+        for (boolean d : down) padUsedNow |= d;
+        if (padUsedNow) InputHints.usePad();
         InputProcessor input = Gdx.input.getInputProcessor();
         if (input == null) return;
         syncWithMouse();
@@ -413,7 +419,11 @@ public final class GamepadInput implements Disposable {
     private void syncWithMouse() {
         int mx = Gdx.input.getX(), my = Gdx.input.getY();
         if (pointerX < 0f || Math.abs(mx - placedX) > 1 || Math.abs(my - placedY) > 1) {
-            if (pointerX >= 0f) focus = null;
+            if (pointerX >= 0f) {
+                focus = null;
+                // La vraie souris a bougé (pas la manette, qui place le pointeur elle-même) : indications souris.
+                if (!padUsedNow) InputHints.useMouseAndKeyboard();
+            }
             pointerX = mx;
             pointerY = my;
             placedX = mx;

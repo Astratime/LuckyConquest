@@ -1,5 +1,6 @@
 package fr.astratime.lucky.animations;
 
+import fr.astratime.lucky.input.InputHints;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.Texture;
@@ -270,7 +271,7 @@ public class JackpotCelebration extends Group implements Disposable {
         foreground.addActor(flash);
         addActor(foreground);
 
-        skipHint = new Label(Lang.t("Clic : passer"), new Label.LabelStyle(hintFont, Color.WHITE));
+        skipHint = new Label((InputHints.isPad() ? Lang.t("A : passer") : Lang.t("Clic : passer")), new Label.LabelStyle(hintFont, Color.WHITE));
         skipHint.setTouchable(Touchable.disabled);
         skipHint.setVisible(false);
         addActor(skipHint);
@@ -324,7 +325,7 @@ public class JackpotCelebration extends Group implements Disposable {
         if (showBanner) banner(symbol).play(playArea.getCenterX(), height * BANNER_Y, width);
 
         if (skippable) {
-            skipHint.setText(Lang.t("Clic : passer"));
+            skipHint.setText((InputHints.isPad() ? Lang.t("A : passer") : Lang.t("Clic : passer")));
             skipHint.pack();
             skipHint.setPosition(playArea.getX() / 2f - skipHint.getWidth() / 2f, HINT_Y);
             skipHint.getColor().a = 0f;

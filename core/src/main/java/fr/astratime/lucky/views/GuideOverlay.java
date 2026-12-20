@@ -1,5 +1,6 @@
 package fr.astratime.lucky.views;
 
+import fr.astratime.lucky.input.InputHints;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.Batch;
@@ -222,7 +223,7 @@ public class GuideOverlay extends Group implements Disposable, fr.astratime.luck
         buttonRow.clearChildren();
         for (Actor button : step.buttons) buttonRow.add(button).size(button.getWidth(), button.getHeight()).padRight(GAP);
         boolean clickStep = step.done == null && step.buttons.isEmpty();
-        hint.setText(clickStep ? Lang.t("Clic pour continuer") : "");
+        hint.setText(clickStep ? (InputHints.isPad() ? Lang.t("A pour continuer") : Lang.t("Clic pour continuer")) : "");
         // Les lignes vides (pas de boutons, pas d'indice) ne laissent pas de blanc dans la bulle.
         buttonCell.padTop(step.buttons.isEmpty() ? 0f : GAP);
         hintCell.padTop(clickStep ? 4f : 0f).height(clickStep ? hint.getPrefHeight() : 0f);

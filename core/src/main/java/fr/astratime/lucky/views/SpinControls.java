@@ -1,5 +1,6 @@
 package fr.astratime.lucky.views;
 
+import fr.astratime.lucky.input.InputHints;
 import com.badlogic.gdx.audio.Sound;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
@@ -64,7 +65,7 @@ public class SpinControls {
         this.shieldFont = shieldFont;
         this.tooltip    = tooltip;
         lever = new IconButton(hud.lever, hud.leverOver, hud.leverDown, hud.leverDisabled, true, leverSound, onSpin);
-        addTooltip(lever, Lang.t("Lancer la machine"), Lang.t("Tire le levier : les rouleaux tournent. Touche Espace ou F."));
+        addTooltip(lever, Lang.t("Lancer la machine"), (InputHints.isPad() ? Lang.t("Tire le levier : les rouleaux tournent. Bouton Y.") : Lang.t("Tire le levier : les rouleaux tournent. Touche Espace ou F.")));
         stakeButton = new IconButton(hud.stake, hud.stakeOver, hud.stakeDown, hud.stakeDisabled, false, stakeSound, onStake);
         addTooltip(stakeButton, Lang.t("Mise"), Lang.t("Choisis ta Mise avant de lancer : 5, 10 ou 15 % de tes gains, "
             + "en plus du tirage. Attaque et défense x1,1, x1,2 ou x1,3. Ce que tu mises va dans la cagnotte : "
