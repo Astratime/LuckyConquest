@@ -94,6 +94,7 @@ public class MenuScreen extends ScreenAdapter {
     private static final float TITLE_FLOAT    = 8f;     // amplitude du flottement du titre
     private static final float PANEL_CENTER_Y = 0.46f;  // fraction de la hauteur de l'écran
     private static final float PANEL_MARGIN   = 40f;    // le bord du panneau et un peu d'espace sous lui
+    private static final float MENU_BOTTOM    = 12f;    // page principale : au plus bas, le panneau s'arrête là
     /** Options d'une page sans en-tête qui restent centrées ; au-delà, le panneau descend (voir {@link #placeMenu()}). */
     private static final int   MAIN_ENTRIES   = 7;
     private static final float FADE_TIME      = 0.4f;
@@ -482,11 +483,21 @@ public class MenuScreen extends ScreenAdapter {
         float height = stage.getViewport().getWorldHeight();
         if (width <= 0f || height <= 0f) return;
         if (menu.hasCaption()) {
+            menu.resetGap();
             menu.layout(width / 2f, height / 2f); // page des options : la plus longue, au centre de l'écran
             return;
         }
+        // Page principale : le panneau tient sous le titre, ses options un peu resserrées s'il le faut
+        // (9 options depuis que Cinématique est ouvert à tous ; 2026-12-20, captures de résolutions).
+        float titleBottom = height - TITLE_TOP - title.getHeight() / 2f - TITLE_FLOAT;
+        float room = titleBottom - MENU_BOTTOM;
+        float panelHeight = menu.fitHeight(room);
+        if (panelHeight <= room) {
+            menu.layout(width / 2f, Math.min(height * PANEL_CENTER_Y, titleBottom - panelHeight / 2f));
+            return;
+        }
+        // Fenêtre trop basse même resserrée : comme avant, le bas du panneau reste à l'écran.
         int extra = Math.max(0, menu.size() - MAIN_ENTRIES);
-        // Le bas du panneau reste à l'écran (page principale en mode ADMIN : Cinématique et Retour en plus).
         float lowest = menu.size() * OptionsMenu.OPTION_STEP / 2f + PANEL_MARGIN;
         menu.layout(width / 2f, Math.max(lowest, height * PANEL_CENTER_Y - extra * OptionsMenu.OPTION_STEP / 2f));
     }
