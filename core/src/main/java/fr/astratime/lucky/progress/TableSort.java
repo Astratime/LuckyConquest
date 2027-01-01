@@ -2,6 +2,7 @@ package fr.astratime.lucky.progress;
 
 import fr.astratime.lucky.entities.Card;
 import fr.astratime.lucky.entities.Symbol;
+import fr.astratime.lucky.entities.SymbolRegistry;
 import fr.astratime.lucky.i18n.Lang;
 
 import java.text.Collator;
@@ -103,6 +104,74 @@ public final class TableSort {
 
         /** @return le tri suivant (le dernier revient au premier). */
         public ReelSort next() { return values()[(ordinal() + 1) % values().length]; }
+    }
+
+    /** Tris des onglets Cartes et Rouleau de la Boutique (retour d'un testeur, 2027-01-01). */
+    public enum ShopSort {
+        /** L'ordre de la Boutique (du moins cher au plus cher, par groupe). */
+        SHOP("Boutique"),
+        /** Du moins cher au plus cher. */
+        PRICE_UP("Prix croissant"),
+        /** Du plus cher au moins cher. */
+        PRICE_DOWN("Prix décroissant"),
+        /** Par nom, de A à Z. */
+        NAME("Nom"),
+        /** Par effet : cartes par famille (Pique, Coeur, Trèfle, Carreau, archétypes...), rouleaux attaque, bouclier, gains. */
+        EFFECT("Effet");
+
+        private final String label;
+
+        ShopSort(String label) { this.label = label; }
+
+        /** @return le nom du tri, dans la langue choisie. */
+        public String getLabel() { return Lang.t(label); }
+
+        /** @return le tri suivant (le dernier revient au premier). */
+        public ShopSort next() { return values()[(ordinal() + 1) % values().length]; }
+    }
+
+    /**
+     * @param cards  les cartes de la Boutique, dans son ordre
+     * @param prices leur prix, par id
+     * @return les cartes dans l'ordre du tri {@code sort} (à égalité, l'ordre de la Boutique)
+     */
+    public static List<Card> sortShopCards(List<Card> cards, Map<String, Long> prices, ShopSort sort) {
+        List<Card> sorted = new ArrayList<>(cards);
+        Comparator<Card> byPrice = Comparator.comparingLong(card -> prices.getOrDefault(card.getId(), 0L));
+        switch (sort) {
+            case SHOP       -> { }
+            case PRICE_UP   -> sorted.sort(byPrice);
+            case PRICE_DOWN -> sorted.sort(byPrice.reversed());
+            case NAME       -> sorted.sort(Comparator.comparing(Card::getName, collator()));
+            case EFFECT     -> sorted.sort(Comparator.comparingInt(TableSort::familyOrder).thenComparing(byPrice));
+        }
+        return sorted;
+    }
+
+    /**
+     * @param reels  les rouleaux de la Boutique, dans son ordre
+     * @param prices leur prix
+     * @return les rouleaux dans l'ordre du tri {@code sort} (à égalité, l'ordre de la Boutique)
+     */
+    public static List<Symbol> sortShopReels(List<Symbol> reels, Map<Symbol, Long> prices, ShopSort sort) {
+        List<Symbol> sorted = new ArrayList<>(reels);
+        Comparator<Symbol> byPrice = Comparator.comparingLong(symbol -> prices.getOrDefault(symbol, 0L));
+        switch (sort) {
+            case SHOP       -> { }
+            case PRICE_UP   -> sorted.sort(byPrice);
+            case PRICE_DOWN -> sorted.sort(byPrice.reversed());
+            case NAME       -> sorted.sort(Comparator.comparing(Symbol::getDisplayName, collator()));
+            case EFFECT     -> sorted.sort(Comparator.comparingInt(TableSort::effectOrder).thenComparing(byPrice));
+        }
+        return sorted;
+    }
+
+    /** Attaque, puis bouclier, puis gains, puis les rouleaux à part (Joker, jauges...). */
+    private static int effectOrder(Symbol symbol) {
+        if (SymbolRegistry.getAttackSymbols().contains(symbol)) return 0;
+        if (SymbolRegistry.getDefenseSymbols().contains(symbol)) return 1;
+        if (SymbolRegistry.isGainSymbol(symbol)) return 2;
+        return 3;
     }
 
     /**
