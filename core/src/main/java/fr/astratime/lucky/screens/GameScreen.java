@@ -105,7 +105,9 @@ import fr.astratime.lucky.views.SidePanel;
 import fr.astratime.lucky.views.SlotView;
 import fr.astratime.lucky.views.TableView;
 import java.util.ArrayList;
+import java.util.EnumMap;
 import java.util.List;
+import java.util.Map;
 import java.util.function.Function;
 import java.util.function.Consumer;
 import java.util.function.ToIntFunction;
@@ -713,6 +715,13 @@ public class GameScreen extends GameScreenRun {
         }
         BonusGame bonus = result.getBonusGame();
         long best = bestHit, earned = BigNumber.toLong(gains + (bonus != null ? Math.max(0, bonus.getTotal()) : 0));
+        // Défis : les dégâts de chaque symbole tiré (hors Entraînement, qui ne compte pas)
+        Map<Symbol, Long> reelDamage = new EnumMap<>(Symbol.class);
+        if (run != null) for (SymbolOutcome outcome : result.getSymbolOutcomes()) {
+            long dealt = 0L;
+            for (Event event : outcome.getEvents()) if (event instanceof EnemyDamagedEvent hit) dealt += Math.max(0L, hit.damage);
+            if (dealt > 0) reelDamage.merge(outcome.getSymbol(), dealt, Long::sum);
+        }
         boolean squared = square;
         Symbol bingoSymbol = bingo;
         luckyGame.getProfile().recordStats(stats -> {
@@ -722,6 +731,7 @@ public class GameScreen extends GameScreenRun {
             if (bingoSymbol != null) stats.addBingo(bingoSymbol);
             if (bonus != null) stats.add(PlayerStats.Stat.BONUS_GAMES, 1);
             stats.add(PlayerStats.Stat.SPINS, 1);
+            reelDamage.forEach((symbol, dealt) -> stats.add(PlayerStats.ReelStat.DAMAGE, symbol, dealt));
         });
         announceAchievements();
     }

@@ -175,7 +175,12 @@ public class AchievementsOverlay implements Disposable {
             icons[i].setColor(done ? Color.WHITE : LOCKED_COIN); // pas encore atteint : une pièce éteinte
             names[i].setText(achievement.getName());
             names[i].setColor(done ? Palette.GOLD : LOCKED);
-            descriptions[i].setText(achievement.getDescription());
+            String goal = achievement.getDescription();
+            if (achievement.isChallenge() && !done) { // un défi montre où il en est
+                goal += "  " + Lang.f("({0} / {1})", Lang.big(Math.min(profile.getChallengeProgress(achievement),
+                    achievement.getChallengeGoal())), Lang.big(achievement.getChallengeGoal()));
+            }
+            descriptions[i].setText(achievement.isChallenge() ? Lang.f("Défi : {0}", goal) : goal);
             descriptions[i].setColor(done ? Palette.CREAM : LOCKED);
             rewards[i].setText((done ? "" : "+") + Money.priceTag(achievement.getReward()));
             rewards[i].setColor(done ? Palette.GOLD : LOCKED);

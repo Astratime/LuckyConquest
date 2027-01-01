@@ -1,6 +1,7 @@
 """
 Cosmétiques : dos de cartes, tapis de la table de combat et habillage de la
-machine à sous, dans cinq styles (néon, bois, or, abysses, trésor : les ennemis dorés vaincus).
+machine à sous, dans six styles (néon, bois, or, abysses, trésor : les ennemis dorés vaincus,
+trophée : les défis réussis).
 
 Chaque style produit, dans assets/cosmetics/<style>/ :
   - back.png       : dos des cartes du joueur, même forme et même cadre que
@@ -65,7 +66,20 @@ STYLES = {
         metal=[(150, 40, 60), (110, 20, 38), (66, 8, 22)], outline=(28, 4, 10),
         window=[(96, 70, 24), (60, 42, 14), (36, 24, 8)],
         cell=[(236, 214, 150), (255, 244, 206), (255, 252, 232)]),
+    'trophee': dict(
+        # coupe dorée sur velours bleu nuit, argent et bronze : la vitrine des défis réussis
+        ring=(200, 210, 225), inner=(245, 248, 255), shade=(40, 52, 90), body=(22, 34, 72),
+        a=(205, 127, 50), b=(230, 232, 240), c=(255, 214, 84),
+        felt=[(20, 34, 70), (16, 28, 60), (26, 42, 84)], felt_a=(44, 64, 116), felt_b=(255, 214, 84),
+        metal=[(240, 244, 250), (180, 190, 205), (100, 110, 130)], outline=(10, 14, 28),
+        window=[(44, 56, 92), (28, 36, 64), (16, 22, 40)],
+        cell=[(200, 208, 224), (238, 242, 250), (250, 252, 255)]),
 }
+
+# Coupe du style trophée : (dy, dx min, dx max, couleur) autour du centre du dos
+TROPHY_CUP = [(-6, -4, 4, 'c'), (-5, -3, 3, 'c'), (-4, -3, 3, 'c'), (-3, -2, 2, 'c'), (-2, -1, 1, 'c'),
+              (-1, 0, 0, 'c'), (0, 0, 0, 'c'), (1, -1, 1, 'a'), (2, -2, 2, 'a'), (3, -3, 3, 'a')]
+TROPHY_HANDLES = [(-5, -5), (-4, -5), (-3, -4), (-5, 5), (-4, 5), (-3, 4)]
 
 BLACK = (0, 0, 0)
 
@@ -124,6 +138,16 @@ def back_pattern(style, s, x, y):
             if dx == 0 and abs(dy) <= 1: return s['c']
             return s['b']
         for (px_, py_) in ((2, 2), (10, 3), (3, 17), (10, 18), (1, 10), (11, 10)):
+            ddx, ddy = x - px_, y - py_
+            if abs(ddx) + abs(ddy) <= 1: return s['b'] if (ddx, ddy) != (0, 0) else s['c']
+        return None
+    if style == 'trophee':
+        # une coupe au centre (reflet clair à gauche), des étoiles d'argent autour
+        for (ry, x0, x1, key) in TROPHY_CUP:
+            if dy == ry and x0 <= dx <= x1:
+                return s['inner'] if key == 'c' and dx == x0 and ry <= -3 else s[key]
+        if (dy, dx) in TROPHY_HANDLES: return s['c']
+        for (px_, py_) in ((2, 2), (10, 2), (2, 18), (10, 18), (1, 10), (11, 10)):
             ddx, ddy = x - px_, y - py_
             if abs(ddx) + abs(ddy) <= 1: return s['b'] if (ddx, ddy) != (0, 0) else s['c']
         return None
@@ -199,6 +223,14 @@ def felt_pixel(style, s, x, y, rng):
         cx, cy = x % 16, y % 16
         if abs(cx - 8) + abs(cy - 8) <= 1: return s['felt_b'] if (cx, cy) == (8, 8) else s['felt_a']
         if (x + y) % 16 == 0 or (x - y) % 16 == 0: return s['felt'][1]
+        return color
+    if style == 'trophee':
+        # velours bleu à rayures fines, une petite coupe d'or au milieu de chaque case
+        cx, cy = x % 16, y % 16
+        cup = {(7, 6), (8, 6), (9, 6), (7, 7), (8, 7), (9, 7), (8, 8), (7, 9), (8, 9), (9, 9)}
+        if (cx, cy) in cup: return s['felt_b']
+        if (cx, cy) in ((6, 6), (10, 6)): return s['felt_b']
+        if y % 8 == 0: return s['felt_a']
         return color
     raise ValueError(style)
 

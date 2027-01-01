@@ -53,6 +53,34 @@ public final class PlayerStats {
     /** Symboles dont le joueur a déjà fait le Bingo. */
     private final Set<Symbol>     bingoSymbols = EnumSet.noneOf(Symbol.class);
 
+    /** Compteurs par rouleau, pour les défis (voir {@link Achievement#isChallenge()}). */
+    public enum ReelStat {
+        /** Combats gagnés (Exploration, Histoire) avec ce rouleau dans la machine. */
+        WINS("RWIN"),
+        /** Dégâts infligés en tout par ce symbole. */
+        DAMAGE("RDMG"),
+        /** Bingos de ce symbole. */
+        BINGOS("RBGO");
+
+        private final String key;
+
+        ReelStat(String key) { this.key = key; }
+    }
+
+    private final Map<ReelStat, Map<Symbol, Long>> reelValues = new EnumMap<>(ReelStat.class);
+
+    /** @return le compteur {@code stat} du rouleau {@code symbol} (0 au départ). */
+    public long get(ReelStat stat, Symbol symbol) {
+        Map<Symbol, Long> bySymbol = reelValues.get(stat);
+        return bySymbol == null ? 0L : bySymbol.getOrDefault(symbol, 0L);
+    }
+
+    /** Ajoute {@code amount} au compteur {@code stat} du rouleau {@code symbol} (rien si négatif). */
+    public void add(ReelStat stat, Symbol symbol, long amount) {
+        if (amount <= 0 || symbol == null) return;
+        reelValues.computeIfAbsent(stat, k -> new EnumMap<>(Symbol.class)).merge(symbol, amount, PlayerStats::saturatedAdd);
+    }
+
     /** @return la valeur de {@code stat} (0 au départ). */
     public long get(Stat stat) { return values.getOrDefault(stat, 0L); }
 
@@ -70,6 +98,7 @@ public final class PlayerStats {
     public void addBingo(Symbol symbol) {
         add(Stat.BINGOS, 1);
         bingoSymbols.add(symbol);
+        add(ReelStat.BINGOS, symbol, 1);
     }
 
     /** @return le nombre de symboles différents dont le Bingo a été réussi. */
@@ -82,6 +111,11 @@ public final class PlayerStats {
         StringBuilder symbols = new StringBuilder();
         for (Symbol symbol : bingoSymbols) symbols.append(symbols.isEmpty() ? "" : "+").append(symbol.name());
         if (!symbols.isEmpty()) text.append(text.isEmpty() ? "" : ",").append("SYMBOLS:").append(symbols);
+        reelValues.forEach((stat, bySymbol) -> {
+            StringBuilder part = new StringBuilder();
+            bySymbol.forEach((symbol, value) -> part.append(part.isEmpty() ? "" : "+").append(symbol.name()).append('=').append(value));
+            if (!part.isEmpty()) text.append(text.isEmpty() ? "" : ",").append(stat.key).append(':').append(part);
+        });
         return text.toString();
     }
 
@@ -104,6 +138,18 @@ public final class PlayerStats {
                 }
                 continue;
             }
+            ReelStat reelStat = reelStatOf(name);
+            if (reelStat != null) {
+                for (String entry : value.split("\\+")) {
+                    int equals = entry.indexOf('=');
+                    try {
+                        stats.add(reelStat, Symbol.valueOf(entry.substring(0, equals)), Long.parseLong(entry.substring(equals + 1)));
+                    } catch (RuntimeException e) { // symbole inconnu, nombre illisible, '=' absent
+                        warn("compteur de rouleau illisible ignoré : " + entry);
+                    }
+                }
+                continue;
+            }
             try {
                 stats.values.put(Stat.valueOf(name), Math.max(0L, Long.parseLong(value)));
             } catch (IllegalArgumentException e) { // NumberFormatException aussi
@@ -111,6 +157,11 @@ public final class PlayerStats {
             }
         }
         return stats;
+    }
+
+    private static ReelStat reelStatOf(String key) {
+        for (ReelStat stat : ReelStat.values()) if (stat.key.equals(key)) return stat;
+        return null;
     }
 
     /** Signale une donnée de sauvegarde illisible (sans planter : la sauvegarde reste utilisable). */

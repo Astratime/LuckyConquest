@@ -1,5 +1,6 @@
 package fr.astratime.lucky.progress;
 
+import fr.astratime.lucky.entities.Symbol;
 import fr.astratime.lucky.entities.enemy.EnemyKind;
 import org.junit.jupiter.api.Test;
 
@@ -118,5 +119,38 @@ class CosmeticsTest {
         assertTrue(profile.ownsCosmetic(Cosmetic.MACHINE_TREASURE));
         assertTrue(profile.checkAchievements().contains(Achievement.GOLDEN_ALL));
         assertEquals("cosmetics/tresor/back.png", Cosmetic.BACK_TREASURE.getBackPath());
+    }
+
+    @Test
+    void challengesCountPerReelAndUnlockTheTrophyStyle() {
+        PlayerProfileTest.MemoryStorage storage = new PlayerProfileTest.MemoryStorage();
+        PlayerProfile profile = profile(storage);
+        assertEquals(9, Achievement.challengeCount());
+        assertArrayEquals(new int[]{0, 3}, profile.getCosmeticProgress(Cosmetic.BACK_TROPHY));
+
+        profile.recordStats(stats -> {
+            stats.add(PlayerStats.ReelStat.DAMAGE, Symbol.CHERRY, 999_999L);
+            for (int i = 0; i < 10; i++) stats.addBingo(Symbol.SEVEN);
+            stats.add(PlayerStats.ReelStat.WINS, Symbol.PIGGY_BANK, 24);
+        });
+        List<Achievement> first = profile.checkAchievements();
+        assertTrue(first.contains(Achievement.CHALLENGE_SEVEN));
+        assertFalse(first.contains(Achievement.CHALLENGE_CHERRY), "999 999 dégâts : pas encore le million");
+        assertEquals(999_999L, profile.getChallengeProgress(Achievement.CHALLENGE_CHERRY));
+
+        profile.recordStats(stats -> {
+            stats.add(PlayerStats.ReelStat.DAMAGE, Symbol.CHERRY, 1L);
+            stats.add(PlayerStats.ReelStat.WINS, Symbol.PIGGY_BANK, 1);
+        });
+        assertTrue(profile.checkAchievements().containsAll(List.of(Achievement.CHALLENGE_CHERRY, Achievement.CHALLENGE_PIGGY)));
+        assertTrue(profile.ownsCosmetic(Cosmetic.BACK_TROPHY), "3 défis réussis : le dos Trophée");
+        assertFalse(profile.ownsCosmetic(Cosmetic.FELT_TROPHY));
+        assertFalse(profile.buyCosmetic(Cosmetic.BACK_TROPHY), "le style Trophée ne s'achète pas");
+        assertEquals("cosmetics/trophee/back.png", Cosmetic.BACK_TROPHY.getBackPath());
+
+        PlayerStats reloaded = profile(storage).getStats();
+        assertEquals(1_000_000L, reloaded.get(PlayerStats.ReelStat.DAMAGE, Symbol.CHERRY), "les compteurs par rouleau sont sauvegardés");
+        assertEquals(10L, reloaded.get(PlayerStats.ReelStat.BINGOS, Symbol.SEVEN));
+        assertEquals(25L, reloaded.get(PlayerStats.ReelStat.WINS, Symbol.PIGGY_BANK));
     }
 }

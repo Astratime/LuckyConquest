@@ -746,6 +746,8 @@ public class PlayerProfile {
             case CROUPIER_DOWN   -> defeatedEnemies.contains(EnemyKind.GRAND_CROUPIER);
             case FULL_NOTEBOOK   -> Notebook.found(this) >= Notebook.size();
             case CINEPHILE       -> { int[] seen = Bestiary.cutscenes(this); yield seen[0] >= seen[1]; }
+            case CHALLENGE_CHERRY, CHALLENGE_SEVEN, CHALLENGE_PIGGY, CHALLENGE_DIE, CHALLENGE_STAR, CHALLENGE_SCYTHE,
+                 CHALLENGE_SWORD, CHALLENGE_CROWN, CHALLENGE_BOMB -> getChallengeProgress(achievement) >= achievement.getChallengeGoal();
         };
     }
 
@@ -1714,6 +1716,19 @@ public class PlayerProfile {
     /** @return le nombre de succès atteints. */
     public int getAchievementCount() { return achievements.size(); }
 
+    /** @return où en est le défi {@code achievement} (son compteur pour son rouleau), 0 pour un succès ordinaire. */
+    public long getChallengeProgress(Achievement achievement) {
+        if (!achievement.isChallenge()) return 0L;
+        return stats.get(achievement.getChallengeStat(), achievement.getChallengeReel());
+    }
+
+    /** @return le nombre de défis réussis. */
+    public int getChallengeCount() {
+        int count = 0;
+        for (Achievement achievement : achievements) if (achievement.isChallenge()) count++;
+        return count;
+    }
+
     /** @return le nombre d'ennemis du bestiaire vaincus (hors ADMIN). */
     public int getBestiaryDefeatedCount() {
         int count = 0;
@@ -1728,6 +1743,8 @@ public class PlayerProfile {
     public int[] getCosmeticProgress(Cosmetic cosmetic) {
         return switch (cosmetic.getUnlock()) {
             case ACHIEVEMENTS -> new int[]{getAchievementCount(), (int) cosmetic.getGoal()};
+            case CHALLENGES   -> new int[]{getChallengeCount(), cosmetic.getGoal() == Cosmetic.Unlock.ALL
+                ? Achievement.challengeCount() : (int) cosmetic.getGoal()};
             case BESTIARY     -> new int[]{getBestiaryDefeatedCount(), cosmetic.getGoal() == Cosmetic.Unlock.ALL
                 ? Bestiary.enemies().size() : (int) cosmetic.getGoal()};
             case GOLDEN       -> new int[]{getGoldenDefeatedCount(), cosmetic.getGoal() == Cosmetic.Unlock.ALL
