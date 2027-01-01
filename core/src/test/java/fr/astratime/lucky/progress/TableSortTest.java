@@ -87,4 +87,26 @@ class TableSortTest {
         assertEquals(CardSort.DECK_FIRST, card);
         assertEquals(ReelSort.MACHINE_FIRST, ReelSort.OBTAINED.next());
     }
+
+    @Test
+    void theShopSortsByPriceNameOrEffect() {
+        Map<String, Long> prices = Map.of("2_coeur", 300L, "joker", 100L, "1_coeur", 500L, "double", 200L, "13_pique", 400L);
+        assertEquals(ids(COLLECTION), ids(TableSort.sortShopCards(COLLECTION, prices, TableSort.ShopSort.SHOP)),
+            "par défaut, l'ordre de la Boutique");
+        assertEquals(List.of("joker", "double", "2_coeur", "13_pique", "1_coeur"),
+            ids(TableSort.sortShopCards(COLLECTION, prices, TableSort.ShopSort.PRICE_UP)));
+        assertEquals(List.of("1_coeur", "13_pique", "2_coeur", "double", "joker"),
+            ids(TableSort.sortShopCards(COLLECTION, prices, TableSort.ShopSort.PRICE_DOWN)));
+        assertEquals(List.of("13_pique", "2_coeur", "1_coeur", "joker", "double"),
+            ids(TableSort.sortShopCards(COLLECTION, prices, TableSort.ShopSort.EFFECT)),
+            "par famille (Pique, Coeur...), puis par prix");
+    }
+
+    @Test
+    void shopReelsSortByEffectAttackThenShieldThenGains() {
+        List<Symbol> reels = List.of(Symbol.BELL, Symbol.GRAPE, Symbol.SEVEN);
+        Map<Symbol, Long> prices = Map.of(Symbol.BELL, 1L, Symbol.GRAPE, 2L, Symbol.SEVEN, 3L);
+        assertEquals(List.of(Symbol.SEVEN, Symbol.GRAPE, Symbol.BELL),
+            TableSort.sortShopReels(reels, prices, TableSort.ShopSort.EFFECT));
+    }
 }

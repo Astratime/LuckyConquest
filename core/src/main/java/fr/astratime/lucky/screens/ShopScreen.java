@@ -42,6 +42,7 @@ import fr.astratime.lucky.progress.PlayerProfile;
 import fr.astratime.lucky.progress.Money;
 import fr.astratime.lucky.progress.Rank;
 import fr.astratime.lucky.progress.ReelShop;
+import fr.astratime.lucky.progress.TableSort;
 import fr.astratime.lucky.views.CardDetailOverlay;
 import fr.astratime.lucky.views.CasinoButtons;
 import fr.astratime.lucky.views.CosmeticPreview;
@@ -142,6 +143,9 @@ public class ShopScreen extends CasinoMenuScreen {
     private final TextButton backButton;
     /** Rejoue la présentation du Croupier. */
     private final TextButton tutorialButton;
+    /** Bouton « Tri » des onglets Cartes et Rouleau. */
+    private final TextButton sortButton;
+    private TableSort.ShopSort shopSort = TableSort.ShopSort.SHOP;
     /** Fiche détaillée d'une carte ou d'un rouleau (clic droit). */
     private final CardDetailOverlay detail;
 
@@ -216,6 +220,7 @@ public class ShopScreen extends CasinoMenuScreen {
         buyButton  = buttons.createAction(Lang.t("Acheter"), clickSound, this::onBuy);
         backButton = buttons.create(Lang.t("Retour"), clickSound, this::onBack);
         tutorialButton = buttons.create(Lang.t("Tutoriel"), clickSound, this::replayGuide);
+        sortButton = buttons.create(sortText(), clickSound, this::nextSort);
         stage.addActor(coin);
         stage.addActor(coins);
         tabButtons.forEach(stage::addActor);
@@ -227,6 +232,7 @@ public class ShopScreen extends CasinoMenuScreen {
         stage.addActor(buyButton);
         stage.addActor(backButton);
         stage.addActor(tutorialButton);
+        stage.addActor(sortButton);
         detail = new CardDetailOverlay(stage, hud, null, CARD_WIDTH, CARD_HEIGHT);
         stage.addActor(detail.getActor());
         reveal();
@@ -300,6 +306,7 @@ public class ShopScreen extends CasinoMenuScreen {
         }
         select(null, null);
         content.clearChildren();
+        sortButton.setVisible(shown == Tab.CARTES || shown == Tab.ROULEAU);
         switch (shown) {
             case RANG    -> buildRanks();
             case CARTES  -> buildGrid(cardCells());
@@ -310,6 +317,21 @@ public class ShopScreen extends CasinoMenuScreen {
         refreshCoins();
         layout();
         scroll.setScrollY(0f);
+    }
+
+    /** @return le texte du bouton « Tri ». */
+    private String sortText() {
+        return Lang.f("Tri : {0}", shopSort.getLabel());
+    }
+
+    /** Bouton « Tri » : passe au tri suivant et remplit de nouveau l'onglet (Cartes ou Rouleau). */
+    private void nextSort() {
+        shopSort = shopSort.next();
+        buttons.setText(sortButton, sortText());
+        float scrollY = scroll.getScrollY();
+        showTab(tab);
+        scroll.layout();
+        scroll.setScrollY(Math.min(scrollY, scroll.getMaxY()));
     }
 
     /**
@@ -456,7 +478,7 @@ public class ShopScreen extends CasinoMenuScreen {
     /** Onglet « Cartes » : chaque carte en vente, son prix et les exemplaires possédés. */
     private List<Group> cardCells() {
         List<Group> cells = new ArrayList<>();
-        for (Card card : cards) {
+        for (Card card : TableSort.sortShopCards(cards, cardPrices, shopSort)) {
             long price = cardPrices.get(card.getId());
             EnemyKind king = kingCards.get(card.getId());
             if (king != null && !profile.isKingCardOpen(king)) {
@@ -528,9 +550,9 @@ public class ShopScreen extends CasinoMenuScreen {
     /** Onglet « Rouleau » : chaque rouleau en vente, son effet et son prix. */
     private List<Group> reelCells() {
         List<Group> cells = new ArrayList<>();
-        for (Map.Entry<Symbol, Long> entry : ReelShop.getPrices().entrySet()) {
-            Symbol symbol = entry.getKey();
-            long price = entry.getValue();
+        Map<Symbol, Long> reelPrices = ReelShop.getPrices();
+        for (Symbol symbol : TableSort.sortShopReels(new ArrayList<>(reelPrices.keySet()), reelPrices, shopSort)) {
+            long price = reelPrices.get(symbol);
             boolean owned = profile.ownsReel(symbol);
             Place gate = ReelShop.getHardGate(symbol);
             if (!owned && !profile.isHardGateOpen(gate)) {
@@ -964,6 +986,8 @@ public class ShopScreen extends CasinoMenuScreen {
                 button.getY() + button.getHeight() - DOT_SIZE * 0.7f);
             x += button.getWidth() + 20f;
         }
+
+        sortButton.setPosition(width - MARGIN - sortButton.getWidth(), height - TABS_TOP - sortButton.getHeight() / 2f);
 
         float panelTop = height - PANEL_TOP, panelBottom = BOTTOM_SPACE;
         panel.setBounds(MARGIN, panelBottom, width - MARGIN * 2, panelTop - panelBottom);
