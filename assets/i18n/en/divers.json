@@ -154,7 +154,7 @@
   "Obtention": "Obtained",
   "Orfèvre": "Goldsmith",
   "PIQUE": "SPADES",
-  "PV +{0}. Rouleaux d'attaque +{1}. Rouleaux de défense +{2}. Gains +{3} %.": "HP +{0}. Attack reels +{1}. Defense reels +{2}. Gains +{3}%.",
+  "PV +{0}. Attaque des rouleaux +{1}. Défense des rouleaux +{2}. Gains +{3} %.": "HP +{0}. Reel attack +{1}. Reel defense +{2}. Gains +{3}%.",
   "Palace sans pitié": "Merciless Palace",
   "Parieur": "Bettor",
   "Partie bonus": "Bonus round",

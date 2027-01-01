@@ -38,7 +38,7 @@ abstract class EnemyPlaceSymbols extends EnemyTowerSymbols {
             case NIBBLE -> curse(events, EnemySignature.DENTS_DE_RAT, times(curses::addNibble),
                 Lang.t("GRIGNOTAGE : UNE CARTE RONGÉE AU PROCHAIN TOUR"), Lang.t("GRIGNOTAGE : DEUX CARTES RONGÉES AU PROCHAIN TOUR"));
             case DRUNK -> curse(events, EnemySignature.TOURNEE, times(curses::addDrunk),
-                Lang.t("IVRESSE : UN ROULEAU TITUBERA"), Lang.t("IVRESSE : DEUX ROULEAUX TITUBERONT"));
+                Lang.t("IVRESSE : 1 ROULEAU AU PIRE"), Lang.t("IVRESSE : 2 ROULEAUX AU PIRE"));
             case BLIND -> curse(events, EnemySignature.LANTERNE, curses::blind,
                 Lang.t("AVEUGLEMENT : UNE CARTE CACHÉE AU PROCHAIN TOUR"), Lang.t("AVEUGLEMENT : DEUX CARTES CACHÉES AU PROCHAIN TOUR"));
             case BOARDING -> board(turn, events, enemy.takeCharge(EnemySignature.GRAPPIN));

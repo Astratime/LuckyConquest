@@ -301,9 +301,11 @@ public class GameScreen extends GameScreenRun {
     void announceCombos(List<Combo> before) {
         List<Combo> combos = refreshCombos();
         List<EffectPopup> popups = new ArrayList<>();
+        // Les combinaisons s'additionnent : à plusieurs, chacune s'écrit « +4,5 » et seul le total est un « x ».
+        String sign = combos.size() > 1 ? " +" : " x";
         for (Combo combo : combos) {
             if (before.contains(combo)) continue;
-            popups.add(new EffectPopup(combo.getDisplayName() + " x" + combo.formatFactor() + " !",
+            popups.add(new EffectPopup(combo.getDisplayName() + sign + combo.formatFactor() + " !",
                 EffectPopup.Style.SPECIAL, PopupScale.SECONDARY_INTENSITY));
         }
         if (popups.isEmpty()) return;

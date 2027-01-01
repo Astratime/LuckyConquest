@@ -119,7 +119,7 @@ public enum Rank {
 
     /** @return ses bonus écrits en phrases courtes (ex : "PV +100. Attaque +100. ..."). */
     public String getBonusText() {
-        return Lang.f("PV +{0}. Rouleaux d'attaque +{1}. Rouleaux de défense +{2}. Gains +{3} %.",
+        return Lang.f("PV +{0}. Attaque des rouleaux +{1}. Défense des rouleaux +{2}. Gains +{3} %.",
             bonus.hp(), bonus.attack(), bonus.defense(), bonus.gains());
     }
 }

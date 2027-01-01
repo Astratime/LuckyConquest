@@ -51,6 +51,10 @@ public class EffectPopupAnimator implements Disposable {
     private static final float RISE_DURATION      = 1.1f;
     private static final float FADE_OUT_DELAY     = 0.6f;
     private static final float FADE_OUT_DURATION  = 0.5f;
+    /** Temps de lecture : un texte plus long que {@link #SHORT_TEXT} lettres reste affiché un peu plus. */
+    private static final int   SHORT_TEXT         = 12;
+    private static final float READ_PER_LETTER    = 0.035f;
+    private static final float MAX_EXTRA_READ     = 1f;
 
     private static final Map<EffectPopup.Style, Color> COLORS = new EnumMap<>(EffectPopup.Style.class);
     static {
@@ -185,11 +189,17 @@ public class EffectPopupAnimator implements Disposable {
                 Actions.scaleTo(1f, 1f, POP_SETTLE_DURATION),
                 Actions.parallel(
                     Actions.moveBy(0f, RISE_DISTANCE, RISE_DURATION, Interpolation.pow2Out),
-                    Actions.sequence(Actions.delay(FADE_OUT_DELAY), Actions.fadeOut(FADE_OUT_DURATION))
+                    Actions.sequence(Actions.delay(readDelay(popup.getText())), Actions.fadeOut(FADE_OUT_DURATION))
                 ),
                 Actions.removeActor()
             ));
         }
+    }
+
+    /** @return le temps avant que {@code text} ne s'efface : plus long pour une phrase que pour « BINGO ! ». */
+    static float readDelay(String text) {
+        int extraLetters = Math.max(0, text.length() - SHORT_TEXT);
+        return FADE_OUT_DELAY + Math.min(MAX_EXTRA_READ, extraLetters * READ_PER_LETTER);
     }
 
     /** Retire immédiatement tous les textes encore affichés. */

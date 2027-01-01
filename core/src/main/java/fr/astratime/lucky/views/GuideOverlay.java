@@ -266,6 +266,7 @@ public class GuideOverlay extends Group implements Disposable, fr.astratime.luck
         if (step == null) return;
         if (typed < step.text.length()) {
             typed = step.text.length();
+            text.setText(step.text); // sinon la réplique restait coupée là où le clic l'avait arrêtée
             return;
         }
         if (step.done == null && step.buttons.isEmpty()) next();
@@ -280,6 +281,9 @@ public class GuideOverlay extends Group implements Disposable, fr.astratime.luck
             typed = Math.min(step.text.length(), typed + LETTERS * delta);
             text.setText(step.text.substring(0, (int) typed));
         }
+        // « Clic pour continuer » n'apparaît qu'une fois la réplique entière écrite : une phrase
+        // à moitié tapée ne ressemble plus à un texte coupé.
+        hint.setVisible(typed >= step.text.length());
         place();
         if (step.done != null && step.done.getAsBoolean()) next();
     }
