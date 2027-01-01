@@ -17,6 +17,7 @@ import fr.astratime.lucky.entities.events.JackpotEvent;
 import fr.astratime.lucky.entities.events.PlayerDamagedEvent;
 import fr.astratime.lucky.entities.events.PlayerHealedEvent;
 import fr.astratime.lucky.entities.events.ShieldGainedEvent;
+import fr.astratime.lucky.entities.events.StatusEvent;
 import fr.astratime.lucky.i18n.Lang;
 
 import java.util.ArrayDeque;
@@ -91,7 +92,10 @@ public class CombatJournal {
         if (!cardsPlayed.isEmpty()) playerLines.add(Lang.f("Cartes : {0}", String.join(", ", cardsPlayed)));
         Tally mine = Tally.of(playerEvents);
         if (!mine.combos.isEmpty()) playerLines.add(Lang.f("Combinaisons : {0}", String.join(", ", mine.combos)));
-        for (String bingo : mine.bingos) playerLines.add(Lang.f("Bingo {0} !", bingo));
+        bingoLines(result, playerLines);
+        String reels = reelsLine(result);
+        if (reels != null) playerLines.add(reels);
+        if (!mine.effects.isEmpty()) playerLines.add(Lang.f("Effets : {0}", String.join(", ", mine.effects)));
         mine.describe(playerLines, false);
         if (result.getBonusGame() != null && result.getBonusGame().getTotal() > 0) {
             playerLines.add(Lang.f("Jeu bonus : +{0}", Lang.big(result.getBonusGame().getTotal())));
@@ -107,6 +111,7 @@ public class CombatJournal {
             }
             if (!cards.isEmpty()) enemyLines.add(Lang.f("Cartes : {0}", String.join(", ", cards)));
             Tally its = Tally.of(enemyEvents);
+            if (!its.effects.isEmpty()) enemyLines.add(Lang.f("Effets : {0}", String.join(", ", its.effects)));
             its.describe(enemyLines, true);
             if (enemyLines.isEmpty()) enemyLines.add(Lang.t("Aucun effet"));
         }
@@ -126,6 +131,39 @@ public class CombatJournal {
         return entries.isEmpty();
     }
 
+    /**
+     * Une ligne par Bingo, avec ce qu'il a rapporté (ex : « Bingo Raisin ! Gains +12 000 ») :
+     * le gain crédité juste après le Bingo.
+     */
+    private static void bingoLines(TurnResult result, List<String> lines) {
+        List<Event> events = result.getEvents();
+        for (int i = 0; i < events.size(); i++) {
+            if (!(events.get(i) instanceof JackpotEvent jackpot)) continue;
+            String name = Tally.capitalized(jackpot.symbol.getDisplayName());
+            double won = i + 1 < events.size() && events.get(i + 1) instanceof GainsEarnedEvent earned ? earned.amount : 0;
+            lines.add(Math.round(won) > 0 ? Lang.f("Bingo {0} ! Gains +{1}", name, Lang.big(won)) : Lang.f("Bingo {0} !", name));
+        }
+    }
+
+    /**
+     * @return ce qu'a fait chaque rouleau tiré (ex : « Rouleaux : Sept dégâts 300, Raisin bouclier +80 »),
+     *         ou {@code null} si aucun n'a rien fait
+     */
+    private static String reelsLine(TurnResult result) {
+        List<String> parts = new ArrayList<>();
+        for (SymbolOutcome outcome : result.getSymbolOutcomes()) {
+            Tally tally = Tally.of(outcome.getEvents());
+            List<String> did = new ArrayList<>();
+            if (tally.dealt > 0) did.add(Lang.f("dégâts {0}", Lang.big(tally.dealt)));
+            if (tally.shield > 0) did.add(Lang.f("bouclier +{0}", Lang.big(tally.shield)));
+            if (tally.healed > 0) did.add(Lang.f("PV +{0}", Lang.big(tally.healed)));
+            if (Math.round(tally.gains) > 0) did.add(Lang.f("gains +{0}", Lang.big(tally.gains)));
+            if (did.isEmpty()) continue;
+            parts.add(Tally.capitalized(outcome.getSymbol().getDisplayName()) + " " + String.join(", ", did));
+        }
+        return parts.isEmpty() ? null : Lang.f("Rouleaux : {0}", String.join(" ; ", parts));
+    }
+
     private static Set<Event> identitySet() {
         return Collections.newSetFromMap(new IdentityHashMap<>());
     }
@@ -134,6 +172,8 @@ public class CombatJournal {
     private static final class Tally {
         final Set<String> combos = new LinkedHashSet<>();
         final List<String> bingos = new ArrayList<>();
+        /** Les textes d'effets montrés pendant ce demi-tour (Ivresse, Dame de cour...), sans doublon. */
+        final Set<String> effects = new LinkedHashSet<>();
         long dealt, dealtBlocked, taken, takenBlocked, healed, shield, enemyHealed, enemyDefense, stolen;
         double gains;
         int phase;
@@ -164,6 +204,7 @@ public class CombatJournal {
             else if (event instanceof GainsLostEvent loss) gains -= loss.amount;
             else if (event instanceof GainsEarnedEvent earned) gains += earned.amount;
             else if (event instanceof EnemyPhaseEvent change) phase = Math.max(phase, change.phase);
+            else if (event instanceof StatusEvent status && !status.text.isBlank()) effects.add(capitalized(status.text.trim()));
         }
 
         /** Ajoute les lignes de ces totaux ; {@code enemyTurn} : les dégâts infligés sont des ripostes. */
@@ -193,7 +234,7 @@ public class CombatJournal {
         }
 
         /** @return {@code text} en minuscules, sauf sa première lettre (ex : "Triple sept"). */
-        private static String capitalized(String text) {
+        static String capitalized(String text) {
             if (text == null || text.isEmpty()) return "";
             return text.charAt(0) + text.substring(1).toLowerCase();
         }

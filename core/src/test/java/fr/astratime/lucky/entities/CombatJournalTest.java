@@ -10,6 +10,9 @@ import fr.astratime.lucky.entities.events.Event;
 import fr.astratime.lucky.entities.events.GainsEarnedEvent;
 import fr.astratime.lucky.entities.events.GainsStolenEvent;
 import fr.astratime.lucky.entities.events.JackpotEvent;
+import fr.astratime.lucky.popups.EffectPopup;
+import fr.astratime.lucky.entities.events.StatusEvent;
+import fr.astratime.lucky.entities.events.ShieldGainedEvent;
 import fr.astratime.lucky.entities.events.PlayerDamagedEvent;
 
 import org.junit.jupiter.api.Test;
@@ -60,6 +63,23 @@ class CombatJournalTest {
         assertEquals(List.of("Cartes : Soin du Kraken", "Ripostes : 4 000", "PV perdus : 8 000 (2 000 bloqués)",
             "Soins de l'ennemi : 30 000", "Gains volés : 500"), entry.enemyLines(),
             "les coups de l'ennemi ne sont jamais comptés dans le tour du joueur");
+    }
+
+    @Test
+    void aTurnTellsWhatEachReelTheBingoAndTheEffectsDid() {
+        CombatJournal journal = new CombatJournal();
+        EnemyDamagedEvent sevenHit = new EnemyDamagedEvent(300, 300, 0, 0, false);
+        ShieldGainedEvent grapeShield = new ShieldGainedEvent(80);
+        List<Event> events = List.of(sevenHit, grapeShield, new StatusEvent("IVRESSE : 1 ROULEAU AU PIRE",
+            EffectPopup.Style.DAMAGE), new JackpotEvent(Symbol.GRAPE), new GainsEarnedEvent(12_000));
+        List<SymbolOutcome> outcomes = List.of(new SymbolOutcome(Symbol.SEVEN, 0, List.of(sevenHit)),
+            new SymbolOutcome(Symbol.GRAPE, 1, List.of(grapeShield)), new SymbolOutcome(Symbol.BAR, 2, List.of()));
+        journal.record(new TurnResult(events, SYMBOLS, 0, outcomes, List.of(), List.of()), "Soldat");
+
+        List<String> lines = journal.getEntries().get(0).playerLines();
+        assertEquals("Bingo Raisin ! Gains +12 000", lines.get(0), "le Bingo dit ce qu'il a rapporté");
+        assertEquals("Rouleaux : Sept dégâts 300 ; Raisin bouclier +80", lines.get(1), "un rouleau sans effet n'est pas cité");
+        assertEquals("Effets : Ivresse : 1 rouleau au pire", lines.get(2));
     }
 
     @Test
