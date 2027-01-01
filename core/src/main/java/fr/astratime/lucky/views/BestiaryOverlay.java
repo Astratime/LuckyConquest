@@ -372,7 +372,7 @@ public class BestiaryOverlay implements Disposable {
         cutscenes.setDisabled(seenCutscenes[0] == 0);
         if (training) {
             summaryParts.clear();
-            summaryParts.add(Lang.t("Choisis un ennemi déjà vaincu pour tester ton deck. Ce combat ne rapporte rien."));
+            summaryParts.add(Lang.t("Choisis un ennemi déjà vaincu pour tester ton deck. Ce combat ne rapporte rien, pas même un succès."));
         }
 
         Cell first = training ? cells.get(0)

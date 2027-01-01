@@ -334,7 +334,7 @@ public final class Lexicon {
             term(Lang.t("Histoire"), Lang.t("Des chapitres qui s'ouvrent l'un après l'autre. Ils ne "
                 + "rapportent pas de pièces. Quitter un chapitre le fait recommencer.")),
             term(Lang.t("Entraînement libre"), Lang.t("Choisis un ennemi déjà vaincu pour tester ton deck. "
-                + "Ce combat ne rapporte rien.")),
+                + "Ce combat ne rapporte rien, pas même un succès.")),
             term(Lang.t("Mode difficile"), Lang.t("Une seconde Histoire, bien plus dure, avec sa propre progression.")),
             term(Lang.t("Exploration difficile"), Lang.t("Ouverte une fois le Désert vidé. La prairie y est aussi dure "
                 + "que le Désert, puis chaque lieu plus dur que le précédent. Plus de pièces, sa propre progression.")),
