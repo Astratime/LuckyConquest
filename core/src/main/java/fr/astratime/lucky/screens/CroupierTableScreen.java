@@ -107,6 +107,8 @@ public class CroupierTableScreen extends CasinoMenuScreen {
     private static final float CARD_HEIGHT  = 154f;   // images 480 x 672
     private static final float REEL_WIDTH   = 144f;
     private static final float REEL_HEIGHT  = 120f;
+    /** Épaisseur du cadre doré d'un rouleau dans la machine. */
+    private static final float REEL_FRAME   = 5f;
     private static final float CELL_GAP     = 16f;
     /** Hauteur que peut prendre le nom d'un rouleau sous son image (sur deux lignes au besoin). */
     private static final float REEL_NAME_MAX_HEIGHT = 44f;
@@ -174,6 +176,8 @@ public class CroupierTableScreen extends CasinoMenuScreen {
     /** Rouleaux possédés, dans l'ordre affiché (celui de {@link #reelCells}). */
     private final List<Symbol> reelOrder = new ArrayList<>();
     private final Map<Symbol, Label> reelStates = new EnumMap<>(Symbol.class);
+    /** Cadre doré derrière chaque rouleau, visible quand il est dans la machine. */
+    private final Map<Symbol, Image> reelFrames = new EnumMap<>(Symbol.class);
     private final Table       machineList = new Table();
     private final TextButton  deckTab;
     private final TextButton  reelsTab;
@@ -391,13 +395,13 @@ public class CroupierTableScreen extends CasinoMenuScreen {
         }
         steps.add(GuideOverlay.Step.action(Lang.t("Ta machine a ses propres rouleaux. Ouvre l'onglet Rouleaux."),
             () -> GuideOverlay.boundsOf(reelsTab), () -> tab == Tab.REELS));
-        steps.add(GuideOverlay.Step.say(Lang.f("Tes rouleaux. Ceux en or tournent dans ta machine. Elle en prend {0}, tous différents.",
+        steps.add(GuideOverlay.Step.say(Lang.f("Tes rouleaux. Ceux encadrés d'or tournent dans ta machine. Elle en prend {0}, tous différents.",
             Symbol.MACHINE_SIZE), () -> GuideOverlay.boundsOf(collectionPanel)));
-        steps.add(GuideOverlay.Step.action(Lang.t("Retire un rouleau : clique sur un rouleau en or, ou sur une ligne de ta machine."),
+        steps.add(GuideOverlay.Step.action(Lang.t("Retire un rouleau : clique sur un rouleau encadré d'or, ou sur une ligne de ta machine."),
                 () -> GuideOverlay.boundsOf(collectionPanel).merge(GuideOverlay.boundsOf(deckPanel)),
                 () -> machineDraft.size() < before[0])
             .onStart(() -> before[0] = machineDraft.size()));
-        steps.add(GuideOverlay.Step.action(Lang.t("Place un rouleau : clique sur un rouleau qui n'est pas en or."),
+        steps.add(GuideOverlay.Step.action(Lang.t("Place un rouleau : clique sur un rouleau sans cadre doré."),
                 () -> GuideOverlay.boundsOf(collectionPanel), () -> machineDraft.size() > before[0])
             .onStart(() -> before[0] = machineDraft.size()));
         steps.add(GuideOverlay.Step.say(Lang.t("L'onglet Rang te laisse choisir avec quel rang tu joues, parmi ceux que tu as achetés."),
@@ -722,7 +726,7 @@ public class CroupierTableScreen extends CasinoMenuScreen {
     // -------------------------------------------------------------------------
 
     /**
-     * Case d'un rouleau possédé : son image et, dessous, son nom (en or s'il est
+     * Case d'un rouleau possédé : son image et, dessous, son nom (cadre et nom en or s'il est
      * dans la machine). Un clic le place dans la machine ou l'en retire.
      */
     private Group buildReelCell(Symbol symbol) {
@@ -736,6 +740,13 @@ public class CroupierTableScreen extends CasinoMenuScreen {
         Image image = new Image(new TextureRegionDrawable(new TextureRegion(reelTextures.get(symbol))));
         image.setSize(REEL_WIDTH, REEL_HEIGHT);
         holder.addActor(image);
+        // Cadre doré autour du rouleau quand il est dans la machine (le nom en or seul passait inaperçu).
+        Image frame = new Image(new TextureRegionDrawable(new TextureRegion(hud.pixel)));
+        frame.setColor(Palette.GOLD);
+        frame.setBounds(-REEL_FRAME, -REEL_FRAME, REEL_WIDTH + REEL_FRAME * 2f, REEL_HEIGHT + REEL_FRAME * 2f);
+        frame.setTouchable(Touchable.disabled);
+        holder.addActorBefore(image, frame);
+        reelFrames.put(symbol, frame);
         Label state = new Label(symbol.getDisplayName(), new Label.LabelStyle(countFont, Color.WHITE));
         state.setAlignment(Align.center);
         state.setBounds(0f, 0f, REEL_WIDTH, 30f);
@@ -1143,11 +1154,12 @@ public class CroupierTableScreen extends CasinoMenuScreen {
         for (Map.Entry<Symbol, Label> entry : reelStates.entrySet()) {
             boolean in = machineDraft.contains(entry.getKey());
             entry.getValue().setColor(in ? Palette.GOLD : USED_UP); // en or : dans la machine
+            reelFrames.get(entry.getKey()).setVisible(in);
         }
         int index = 0;
         for (Symbol symbol : reelOrder) {
             Group holder = (Group) reelCells.get(index++).getChildren().first();
-            holder.getChildren().first().setColor(machineDraft.contains(symbol) ? Color.WHITE : USED_UP);
+            holder.getChildren().peek().setColor(machineDraft.contains(symbol) ? Color.WHITE : USED_UP);
         }
         machineList.clearChildren();
         Label.LabelStyle style = new Label.LabelStyle(rowFont, Color.WHITE);
