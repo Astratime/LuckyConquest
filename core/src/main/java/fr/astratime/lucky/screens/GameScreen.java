@@ -1269,7 +1269,7 @@ public class GameScreen extends GameScreenRun {
         luckyGame.getAssets().menuMusic.stop(); // le combat a sa propre musique
         switchMusic();
         if (tutorial == null) luckyGame.getProfile().meet(gameController.getGameState().getEnemy().getKind());
-        music.play();
+        music.playFadingIn(); // monte doucement au lieu d'arriver d'un coup après la musique du menu
     }
 
     /** Met à jour le viewport puis repositionne les éléments qui dépendent de la taille de l'écran. */

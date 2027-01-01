@@ -760,7 +760,7 @@ public class MenuScreen extends ScreenAdapter {
             }
         };
         Gdx.input.setInputProcessor(new InputMultiplexer(stage, keyboard));
-        music.play();
+        music.playFadingIn(); // retour d'un combat : elle remonte doucement
     }
 
     @Override
