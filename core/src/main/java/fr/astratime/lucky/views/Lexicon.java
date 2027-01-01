@@ -75,7 +75,7 @@ public final class Lexicon {
         SpinEconomy.Stake low = stakes[1], medium = stakes[2], high = stakes[stakes.length - 1];
         return new Category(Lang.t("Le tirage"), List.of(
             term(Lang.t("Tirage"), Lang.t("Un lancer de la machine. Chaque symbole sorti attaque, protège ou rapporte des gains.")),
-            term(Lang.t("Prix du tirage"), Lang.t("Ce que coûte un tirage, en gains. Il grandit avec le lieu. "
+            term(Lang.t("Prix du tirage"), Lang.t("Ce que coûte un tirage, en gains. Il change selon le lieu où tu combats. "
                 + "Beaucoup d'effets se comptent en tirages.")),
             term(Lang.t("Gains"), Lang.t("L'argent du combat. Il paie les tirages, la Mise et l'échoppe. "
                 + "En Exploration, il devient des pièces une fois le roi battu.")),
@@ -100,7 +100,7 @@ public final class Lexicon {
             term(Lang.t("Misables"), Lang.t("Les gains que la Mise peut prendre. Ceux de la cagnotte "
                 + "ne se misent pas avant la fin de la descente.")),
             term(Lang.t("Gains actuels"), Lang.f("Les cartes qui ajoutent un % de tes gains actuels (Chope, Cocktail "
-                + "des abysses…) ne comptent tes gains que jusqu'à {0} fois le prix du tirage.",
+                + "des abysses...) ne comptent tes gains que jusqu'à {0} fois le prix du tirage.",
                 Lang.big(SpinEconomy.CURRENT_GAINS_CAP_SPINS))),
             term(Lang.t("Endetté"), Lang.t("Tes gains sont sous 0. Attaque et bouclier des symboles -25 %.")),
             term(Lang.t("Huissier"), Lang.f("Tu dois plus de {0} tirages. Symboles -50 %, et l'ennemi joue une "
@@ -200,7 +200,7 @@ public final class Lexicon {
                 + "vides, tes combinaisons comptent à moitié au tour suivant. Deux saisies par tour en phase 3.",
                 EnemyKind.CROUPIER_SEIZE_PERCENT)),
             term(Lang.t("Règle du Croupier"), Lang.t("Au début de chacun de tes tours, le Croupier impose la règle d'un lieu de "
-                + "l'Exploration, tirée au hasard (Marée, Verglas, Minuit…). Elle ne joue que ce tour-là.")),
+                + "l'Exploration, tirée au hasard (Marée, Verglas, Minuit...). Elle ne joue que ce tour-là.")),
             term(Lang.t("Phase 2 des rois"), Lang.f("Sous la moitié de ses PV, un roi prend le symbole d'un autre ennemi. "
                 + "Attaques +{0} %, soins -{1} %.", EnemyKind.KING_PHASE_ATTACK_PERCENT - 100,
                 100 - EnemyKind.KING_PHASE_HEAL_PERCENT)),
