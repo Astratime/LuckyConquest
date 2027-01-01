@@ -715,6 +715,7 @@ public class GameScreen extends GameScreenRun {
         long best = bestHit, earned = BigNumber.toLong(gains + (bonus != null ? Math.max(0, bonus.getTotal()) : 0));
         boolean squared = square;
         Symbol bingoSymbol = bingo;
+        if (run == null) return; // Entraînement : ni statistiques ni succès (il ne rapporte rien)
         luckyGame.getProfile().recordStats(stats -> {
             stats.record(PlayerStats.Stat.BEST_HIT, best);
             stats.add(PlayerStats.Stat.GAINS, earned);
@@ -726,9 +727,9 @@ public class GameScreen extends GameScreenRun {
         announceAchievements();
     }
 
-    /** Annonce les succès qui viennent d'être atteints (aucun dans le tutoriel ni en mode ADMIN). */
+    /** Annonce les succès qui viennent d'être atteints (aucun dans le tutoriel, à l'Entraînement ni en mode ADMIN). */
     void announceAchievements() {
-        if (tutorial != null) return;
+        if (tutorial != null || run == null) return;
         achievementToast.show(luckyGame.getProfile().checkAchievements());
     }
 

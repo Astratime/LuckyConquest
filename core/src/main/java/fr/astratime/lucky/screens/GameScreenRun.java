@@ -729,7 +729,8 @@ abstract class GameScreenRun extends GameScreenBase {
             Player player = gameController.getGameState().getPlayer();
             boolean close    = player.getHp() > 0 && player.getHp() * 10L < player.getMaxHp();
             boolean flawless = player.getHp() >= player.getMaxHp();
-            luckyGame.getProfile().recordStats(stats -> {
+            // Entraînement : la victoire ne compte ni dans les statistiques ni pour les succès (qui donnent des pièces).
+            if (run != null) luckyGame.getProfile().recordStats(stats -> {
                 stats.add(PlayerStats.Stat.WINS, 1);
                 stats.add(PlayerStats.Stat.COINS, reward);
                 if (close)    stats.add(PlayerStats.Stat.CLOSE_WINS, 1);
