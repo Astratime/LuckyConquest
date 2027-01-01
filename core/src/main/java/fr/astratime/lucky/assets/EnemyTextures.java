@@ -54,6 +54,8 @@ public class EnemyTextures implements Disposable {
     public final Texture                    prairie;
     private final Map<Dungeon, Texture>     gates = new EnumMap<>(Dungeon.class);
     private final Map<Place, Texture>       maps  = new EnumMap<>(Place.class);
+    /** La Fête foraine sans son grand chapiteau de fond (l'entrée du donjon Chapiteau le remplace à l'écran de l'Exploration). */
+    private Texture                         fairWithoutTent;
 
     /** @param cards cache des images de cartes, partagé avec l'écran de jeu (non possédé) */
     public EnemyTextures(CardTextures cards) {
@@ -98,6 +100,7 @@ public class EnemyTextures implements Disposable {
         maps.put(Place.MINES, texture(PlacesArt.mines(), false));
         maps.put(Place.CASINO, texture(PlacesArt.casino(), false));
         maps.put(Place.FOIRE, texture(FairDesertArt.foire(), false));
+        fairWithoutTent = texture(FairDesertArt.foire(false), false);
         maps.put(Place.DESERT, texture(FairDesertArt.desert(), false));
         maps.put(Place.RAPIDE, texture(ExpressArt.rapide(), false));
         maps.put(Place.PALACE, texture(PalaceArt.palace(), false));
@@ -264,6 +267,9 @@ public class EnemyTextures implements Disposable {
 
     /** @return la carte vue du ciel du lieu {@code place}. */
     public Texture map(Place place) { return maps.get(place); }
+
+    /** @return la carte du lieu {@code place} pour l'écran de l'Exploration, où les entrées des donjons sont posées dessus. */
+    public Texture explorationMap(Place place) { return place == Place.FOIRE ? fairWithoutTent : map(place); }
 
     /** @return l'illustration du chapitre {@code chapter}. */
     public Texture chapterArt(Chapter chapter) { return chapterArt.get(chapter); }

@@ -321,7 +321,14 @@ public final class FairDesertArt {
      * La Fête foraine, la nuit : l'herbe sombre, des guirlandes d'ampoules, un
      * chapiteau, la grande roue, des stands et des barbes à papa.
      */
-    static int[][] foire() {
+    static int[][] foire() { return foire(true); }
+
+    /**
+     * @param bigTent {@code false} : sans le grand chapiteau rayé de fond. L'écran de l'Exploration
+     *                pose déjà l'entrée du donjon Chapiteau à cet endroit : le chapiteau de fond, de la même
+     *                couleur, restait immobile quand l'entrée choisie flottait, et seul son bas semblait bouger.
+     */
+    static int[][] foire(boolean bigTent) {
         PixelCanvas g = new PixelCanvas(MW, MH);
         Random random = new Random(51);
         int grass = rgba("24402a"), grassDark = rgba("1a3020"), grassLight = rgba("2e5236");
@@ -348,12 +355,14 @@ public final class FairDesertArt {
                 a % 60 == 0 ? rgba("e86a8a") : rgba("ffd54a"));
         }
         // Chapiteau rayé, à gauche.
-        for (int x = 14; x <= 46; x++) {
-            int top = 20 - Math.max(0, 12 - Math.abs(30 - x));
-            for (int y = top; y <= 22; y++) g.set(x, y, ((x - 14) / 4) % 2 == 0 ? RED : rgba("f6f0e2"));
+        if (bigTent) {
+            for (int x = 14; x <= 46; x++) {
+                int top = 20 - Math.max(0, 12 - Math.abs(30 - x));
+                for (int y = top; y <= 22; y++) g.set(x, y, ((x - 14) / 4) % 2 == 0 ? RED : rgba("f6f0e2"));
+            }
+            g.rect(30, 4, 30, 8, rgba("b8c0cc"));
+            g.triangle(31, 4, 31, 7, 35, 5, GOLD);
         }
-        g.rect(30, 4, 30, 8, rgba("b8c0cc"));
-        g.triangle(31, 4, 31, 7, 35, 5, GOLD);
         // Stands à auvent, en bas à droite.
         for (int[] s : new int[][] {{110, 72}, {126, 76}, {142, 70}}) {
             g.rect(s[0], s[1], s[0] + 12, s[1] + 8, rgba("8a5a2a"));

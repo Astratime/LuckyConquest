@@ -41,6 +41,7 @@ import fr.astratime.lucky.progress.PlayerProfile;
 import fr.astratime.lucky.progress.CoinRewards;
 import fr.astratime.lucky.progress.Money;
 import fr.astratime.lucky.views.DungeonRewardsOverlay;
+import fr.astratime.lucky.views.MapLife;
 import fr.astratime.lucky.views.MenuOption;
 import fr.astratime.lucky.views.SidePanel;
 
@@ -117,6 +118,8 @@ public class ExplorationScreen extends CasinoMenuScreen {
     private final Label            placeLabel;
     private final Image            mapFrame;
     private final Image            map;
+    /** Petits mouvements sur la carte (quelques lieux pour l'instant). */
+    private final MapLife          mapLife;
     private final List<Image>      gates = new ArrayList<>();
     private final List<Label>      gateLabels = new ArrayList<>();
     /** Pastilles des donjons vaincus du lieu montré (suivent leur entrée, voir {@link #badgeFor}). */
@@ -247,8 +250,9 @@ public class ExplorationScreen extends CasinoMenuScreen {
         potText = new Label("", new Label.LabelStyle(ruleFont, Color.WHITE));
         potText.setTouchable(Touchable.disabled);
         mapFrame   = new Image(hud.insetDrawable());
-        map        = new Image(new TextureRegionDrawable(new TextureRegion(enemyTextures.map(place))));
+        map        = new Image(new TextureRegionDrawable(new TextureRegion(enemyTextures.explorationMap(place))));
         map.setTouchable(Touchable.disabled);
+        mapLife    = new MapLife(new TextureRegion(hud.pixel));
         dungeonName = new Label("", new Label.LabelStyle(nameFont, Color.WHITE));
         dungeonName.setWrap(true);
         dungeonText = new Label("", new Label.LabelStyle(bodyFont, Color.WHITE));
@@ -280,6 +284,7 @@ public class ExplorationScreen extends CasinoMenuScreen {
         stage.addActor(potText);
         stage.addActor(mapFrame);
         stage.addActor(map);
+        stage.addActor(mapLife); // les petits mouvements de la carte, sous les entrées des donjons
         stage.addActor(dungeonName);
         stage.addActor(dungeonText);
         stage.addActor(ruleName);
@@ -328,8 +333,9 @@ public class ExplorationScreen extends CasinoMenuScreen {
         ruleText.setText(hasRule ? rule.getDescription() : "");
         ruleName.setVisible(hasRule);
         ruleText.setVisible(hasRule);
-        ((TextureRegionDrawable) map.getDrawable()).setRegion(new TextureRegion(enemyTextures.map(place)));
+        ((TextureRegionDrawable) map.getDrawable()).setRegion(new TextureRegion(enemyTextures.explorationMap(place)));
         boolean open = isOpen(place);
+        mapLife.setPlace(open ? place : null); // un lieu fermé reste immobile
         map.setColor(open ? Color.WHITE : LOCKED_TINT);
         gates.forEach(Actor::remove);
         gateLabels.forEach(Actor::remove);
@@ -677,6 +683,7 @@ public class ExplorationScreen extends CasinoMenuScreen {
         float mapHeight = ExplorationArt.MAP_HEIGHT * mapScale;
         float mapX = innerX, mapY = mapTop - mapHeight;
         map.setBounds(mapX, mapY, mapWidth, mapHeight);
+        mapLife.setBounds(mapX, mapY, mapWidth, mapHeight);
         float frame = 10f;
         mapFrame.setBounds(mapX - frame, mapY - frame, mapWidth + frame * 2, mapHeight + frame * 2);
         if (ruleName.isVisible()) {
