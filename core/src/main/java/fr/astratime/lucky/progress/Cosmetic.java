@@ -8,7 +8,8 @@ import fr.astratime.lucky.i18n.Lang;
  *
  * Chaque sorte a un cosmétique d'origine, toujours possédé (le dos et la table
  * du jeu, la table de chaque lieu en Exploration). Les autres se débloquent
- * par les succès, par le bestiaire (ennemis vaincus), par les ennemis dorés vaincus (style Trésor, 2026-11-20)
+ * par les succès, par le bestiaire (ennemis vaincus), par les ennemis dorés vaincus (style Trésor, 2026-11-20),
+ * par les défis réussis (style Trophée, 2027-01-01)
  * ou s'achètent avec des pièces.
  * Leurs images sont dans {@code assets/cosmetics/<style>/} (voir
  * {@code tools/cosmetics/generate_cosmetics.py}).
@@ -21,6 +22,7 @@ public enum Cosmetic {
     BACK_WOOD(Kind.BACK, "bois", Unlock.COINS, 8_000_000_000L),
     BACK_GOLD(Kind.BACK, "or", Unlock.COINS, 300_000_000_000L),
     BACK_TREASURE(Kind.BACK, "tresor", Unlock.GOLDEN, 8),
+    BACK_TROPHY(Kind.BACK, "trophee", Unlock.CHALLENGES, 3),
 
     FELT_CLASSIC(Kind.FELT, null, Unlock.DEFAULT, 0),
     FELT_NEON(Kind.FELT, "neon", Unlock.ACHIEVEMENTS, 20),
@@ -28,13 +30,15 @@ public enum Cosmetic {
     FELT_WOOD(Kind.FELT, "bois", Unlock.COINS, 16_000_000_000L),
     FELT_GOLD(Kind.FELT, "or", Unlock.COINS, 450_000_000_000L),
     FELT_TREASURE(Kind.FELT, "tresor", Unlock.GOLDEN, 16),
+    FELT_TROPHY(Kind.FELT, "trophee", Unlock.CHALLENGES, 6),
 
     MACHINE_CLASSIC(Kind.MACHINE, null, Unlock.DEFAULT, 0),
     MACHINE_NEON(Kind.MACHINE, "neon", Unlock.ACHIEVEMENTS, 30),
     MACHINE_ABYSS(Kind.MACHINE, "abysses", Unlock.BESTIARY, Unlock.ALL),
     MACHINE_WOOD(Kind.MACHINE, "bois", Unlock.COINS, 32_000_000_000L),
     MACHINE_GOLD(Kind.MACHINE, "or", Unlock.COINS, 700_000_000_000L),
-    MACHINE_TREASURE(Kind.MACHINE, "tresor", Unlock.GOLDEN, Unlock.ALL);
+    MACHINE_TREASURE(Kind.MACHINE, "tresor", Unlock.GOLDEN, Unlock.ALL),
+    MACHINE_TROPHY(Kind.MACHINE, "trophee", Unlock.CHALLENGES, Unlock.ALL);
 
     /** Sorte de cosmétique : ce qu'il habille. */
     public enum Kind {
@@ -60,6 +64,8 @@ public enum Cosmetic {
         BESTIARY,
         /** Un nombre de versions dorées vaincues ({@link #ALL} : toutes). */
         GOLDEN,
+        /** Un nombre de défis réussis ({@link #ALL} : tous ; voir {@link Achievement#isChallenge()}). */
+        CHALLENGES,
         /** Acheté avec des pièces. */
         COINS;
 
@@ -105,6 +111,7 @@ public enum Cosmetic {
             case "bois"    -> "Bois";
             case "or"      -> "Or";
             case "tresor"  -> "Trésor";
+            case "trophee" -> "Trophée";
             default        -> style;
         });
     }

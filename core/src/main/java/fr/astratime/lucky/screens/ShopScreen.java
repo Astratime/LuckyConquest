@@ -676,6 +676,7 @@ public class ShopScreen extends CasinoMenuScreen {
             case ACHIEVEMENTS -> Lang.f("Succès : {0} / {1}", progress[0], progress[1]);
             case BESTIARY     -> Lang.f("Bestiaire : {0} / {1}", progress[0], progress[1]);
             case GOLDEN       -> Lang.f("Ennemis dorés : {0} / {1}", progress[0], progress[1]);
+            case CHALLENGES   -> Lang.f("Défis : {0} / {1}", progress[0], progress[1]);
             case COINS        -> Money.priceTag(cosmetic.getGoal());
             case DEFAULT      -> "";
         };
@@ -692,6 +693,9 @@ public class ShopScreen extends CasinoMenuScreen {
             case GOLDEN       -> cosmetic.getGoal() == Cosmetic.Unlock.ALL
                 ? Lang.f("Se débloque en vainquant tous les ennemis dorés ({0} / {1}).", progress[0], progress[1])
                 : Lang.f("Se débloque en vainquant {0} ennemis dorés ({1} / {0}).", progress[1], progress[0]);
+            case CHALLENGES   -> cosmetic.getGoal() == Cosmetic.Unlock.ALL
+                ? Lang.f("Se débloque en réussissant tous les défis ({0} / {1}). Les défis sont dans la liste des succès.", progress[0], progress[1])
+                : Lang.f("Se débloque en réussissant {0} défis ({1} / {0}). Les défis sont dans la liste des succès.", progress[1], progress[0]);
             case COINS        -> Lang.f("Prix : {0}.", Money.formatPrice(cosmetic.getGoal()));
             case DEFAULT      -> "";
         };

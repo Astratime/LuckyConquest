@@ -1,6 +1,8 @@
 package fr.astratime.lucky.progress;
 
+import fr.astratime.lucky.entities.Symbol;
 import fr.astratime.lucky.entities.tower.Chapter;
+import fr.astratime.lucky.progress.PlayerStats.ReelStat;
 import fr.astratime.lucky.i18n.Lang;
 
 /**
@@ -82,16 +84,67 @@ public enum Achievement {
     RIVAL_UNMASKED("Bas les masques", "Vaincre le Joueur Masqué dans le Désert de Braise.", 5_000_000_000L),
     CROUPIER_DOWN("Nouveau Croupier", "Vaincre le Croupier.", 20_000_000_000L),
     FULL_NOTEBOOK("Carnet complet", "Trouver les {0} pages du Carnet.", 3_000_000_000L),
-    CINEPHILE("Cinéphile", "Voir toutes les cinématiques.", 5_000_000_000L);
+    CINEPHILE("Cinéphile", "Voir toutes les cinématiques.", 5_000_000_000L),
+
+    // Défis (retour d'un testeur, 2027-01-01) : jouer un rouleau précis ; ils débloquent le style Trophée.
+    // Seuls l'Exploration et l'Histoire comptent. Récompense : une descente du rang où le rouleau s'achète.
+    CHALLENGE_CHERRY("Cueilleur de cerises", "Infliger 1 million de dégâts en tout avec la Cerise.", 1_000_000,
+        ReelStat.DAMAGE, Symbol.CHERRY, 1_000_000L),
+    CHALLENGE_SEVEN("Sept de chance", "Réussir 10 Bingos de Sept.", 20_000_000,
+        ReelStat.BINGOS, Symbol.SEVEN, 10),
+    CHALLENGE_PIGGY("Économe", "Gagner 25 combats avec la Tirelire dans ta machine.", 50_000_000,
+        ReelStat.WINS, Symbol.PIGGY_BANK, 25),
+    CHALLENGE_DIE("Fou du dé", "Gagner 25 combats avec le Dé dans ta machine.", 300_000_000,
+        ReelStat.WINS, Symbol.DIE, 25),
+    CHALLENGE_STAR("Sous les étoiles", "Gagner 25 combats avec l'Étoile dans ta machine.", 300_000_000,
+        ReelStat.WINS, Symbol.STAR, 25),
+    CHALLENGE_SCYTHE("Faucheur", "Infliger 10 millions de dégâts en tout avec la Faux.", 300_000_000,
+        ReelStat.DAMAGE, Symbol.SCYTHE, 10_000_000L),
+    CHALLENGE_SWORD("Fine lame", "Infliger 100 millions de dégâts en tout avec l'Épée.", 1_000_000_000L,
+        ReelStat.DAMAGE, Symbol.SWORD, 100_000_000L),
+    CHALLENGE_CROWN("Couronné", "Réussir 5 Bingos de Couronne.", 1_000_000_000L,
+        ReelStat.BINGOS, Symbol.CROWN, 5),
+    CHALLENGE_BOMB("Artificier", "Gagner 25 combats avec la Bombe dans ta machine.", 5_000_000_000L,
+        ReelStat.WINS, Symbol.BOMB, 25);
 
     private final String name;
     private final String description;
     private final long   reward;
+    /** Défi : le compteur, le rouleau et l'objectif ; {@code null} pour un succès ordinaire. */
+    private final ReelStat challengeStat;
+    private final Symbol   challengeReel;
+    private final long     challengeGoal;
 
     Achievement(String name, String description, long reward) {
-        this.name        = name;
-        this.description = description;
-        this.reward      = reward;
+        this(name, description, reward, null, null, 0);
+    }
+
+    Achievement(String name, String description, long reward, ReelStat stat, Symbol reel, long goal) {
+        this.name          = name;
+        this.description   = description;
+        this.reward        = reward;
+        this.challengeStat = stat;
+        this.challengeReel = reel;
+        this.challengeGoal = goal;
+    }
+
+    /** @return {@code true} pour un défi : un objectif avec un rouleau précis. */
+    public boolean isChallenge() { return challengeStat != null; }
+
+    /** @return le compteur du défi ({@code null} pour un succès ordinaire). */
+    public ReelStat getChallengeStat() { return challengeStat; }
+
+    /** @return le rouleau du défi ({@code null} pour un succès ordinaire). */
+    public Symbol getChallengeReel() { return challengeReel; }
+
+    /** @return l'objectif du défi (0 pour un succès ordinaire). */
+    public long getChallengeGoal() { return challengeGoal; }
+
+    /** @return le nombre de défis. */
+    public static int challengeCount() {
+        int count = 0;
+        for (Achievement achievement : values()) if (achievement.isChallenge()) count++;
+        return count;
     }
 
     /** @return le nom du succès, dans la langue choisie. */

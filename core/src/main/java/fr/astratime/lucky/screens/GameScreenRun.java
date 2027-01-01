@@ -734,6 +734,8 @@ abstract class GameScreenRun extends GameScreenBase {
                 stats.add(PlayerStats.Stat.COINS, reward);
                 if (close)    stats.add(PlayerStats.Stat.CLOSE_WINS, 1);
                 if (flawless) stats.add(PlayerStats.Stat.FLAWLESS_WINS, 1);
+                // Défis : une victoire de l'Exploration ou de l'Histoire compte pour chaque rouleau de la machine
+                if (run != null) for (Symbol reel : luckyGame.getProfile().getMachine()) stats.add(PlayerStats.ReelStat.WINS, reel, 1);
             });
         } else if (reward > 0) { // défaite dans un donjon : une part des gains est gardée
             luckyGame.getProfile().recordStats(stats -> stats.add(PlayerStats.Stat.COINS, reward));
