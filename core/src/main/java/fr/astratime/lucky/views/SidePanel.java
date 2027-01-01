@@ -75,12 +75,19 @@ public class SidePanel implements Disposable {
     private static final float COMBO_PULSE    = 1.15f;
     private static final float COMBO_RULE     = 5f;    // filet entre les combinaisons et leur total
     private static final float COMBO_RULE_GAP = 8f;
-    private static final float TOOLTIP_GAP    = 8f;    // entre le panneau et l'infobulle d'un effet
+    private static final float TOOLTIP_GAP    = 8f;
+    private static final float DELTA_TIME     = 1f;    // le « +montant » des gains monte et s'efface en une seconde
+    private static final float DELTA_RISE     = 26f;    // entre le panneau et l'infobulle d'un effet
 
     private final BitmapFont titleFont   = Fonts.jersey(56, Palette.TEXT_TITLE, 3f, Palette.TEXT_SHADE);
     private final BitmapFont captionFont = Fonts.jersey(30, Palette.TEXT_BODY, 2f, Palette.TEXT_SHADE);
     private final BitmapFont gainsFont   = Fonts.jersey(80, Palette.TEXT_TITLE, 3f, Palette.TEXT_SHADE);
     private final BitmapFont effectFont  = Fonts.jersey(28, Palette.TEXT_BODY, 2f, Palette.TEXT_SHADE);
+    private final BitmapFont deltaFont   = Fonts.jersey(34, Color.WHITE, 2f, Palette.TEXT_SHADE);
+    /** Le « +1 234 » (vert) ou « -1 234 » (rouge) du dernier changement des gains, ou {@code null}. */
+    private Label gainsDelta;
+    /** Le premier montant affiché (début du combat) ne montre pas de « + ». */
+    private boolean gainsStarted;
 
     private final Table root = new Table();
     private final Image coin;
@@ -469,6 +476,8 @@ public class SidePanel implements Disposable {
         if (gains == targetGains) return;
         double from = shownGains;
         if (gains > targetGains) bumpCoin();
+        if (gainsStarted) showGainsDelta(gains - targetGains);
+        gainsStarted = true;
         targetGains = gains;
 
         gainsLabel.clearActions();
@@ -478,6 +487,31 @@ public class SidePanel implements Disposable {
                 showGains(Math.rint(from + (gains - from) * percent));
             }
         });
+    }
+
+    /**
+     * Montre {@code delta} au-dessus du montant, en vert (gain) ou en rouge (perte), qui monte
+     * et s'efface en une seconde : on voit ce que rapporte un Bingo ou ce que coûte un tirage.
+     */
+    private void showGainsDelta(double delta) {
+        if (Math.rint(delta) == 0) return;
+        if (gainsDelta != null) gainsDelta.remove();
+        Label label = new Label((delta > 0 ? "+" : "-") + formatGains(Math.abs(delta)),
+            new Label.LabelStyle(deltaFont, Color.WHITE));
+        label.setColor(delta > 0 ? Palette.MINT : Palette.TEXT_ALERT);
+        fitWidth(label, gainsMaxWidth);
+        label.pack();
+        label.setTouchable(Touchable.disabled);
+        gainsBox.validate();
+        float x = gainsBox.getWidth() - INSET_PADDING - label.getWidth();
+        float y = gainsLabel.getY() + gainsLabel.getHeight() - label.getHeight() * 0.35f;
+        label.setPosition(x, y);
+        gainsBox.addActor(label);
+        label.addAction(Actions.sequence(
+            Actions.parallel(Actions.moveBy(0f, DELTA_RISE, DELTA_TIME, Interpolation.pow2Out),
+                Actions.sequence(Actions.delay(DELTA_TIME * 0.5f), Actions.fadeOut(DELTA_TIME * 0.5f))),
+            Actions.removeActor()));
+        gainsDelta = label;
     }
 
     /** @return le centre (Stage) de la pièce des gains, cible des pièces du jackpot. */
@@ -527,5 +561,6 @@ public class SidePanel implements Disposable {
         Fonts.release(captionFont);
         Fonts.release(gainsFont);
         Fonts.release(effectFont);
+        Fonts.release(deltaFont);
     }
 }
